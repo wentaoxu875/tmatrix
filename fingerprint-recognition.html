@@ -244,7 +244,13 @@
     .mfa-bound-status .status-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #16a36a; color: #fff; font-weight: 800; }
     .mfa-bound-status strong { display: block; font-size: 13px; }
     .mfa-bound-status span:last-child { display: block; margin-top: 3px; color: #16815a; font-size: 11px; font-weight: 700; }
-    #mfaBoundView { display: flex; flex: 1; flex-direction: column; gap: 16px; }
+    .setup-overlay { grid-template-columns:minmax(0,1fr); }
+    #mfaBoundView, #mfaStatusView { display: flex; flex: 1; flex-direction: column; gap: 16px; }
+    #mfaStatusView .mfa-help { margin-top: 0; font-size:14px; line-height:1.5; }
+    #mfaStatusView .mfa-help strong { font-size:16px; margin-bottom:8px; }
+    #mfaStatusView .mfa-bound-status strong { font-size:16px; }
+    #mfaStatusView .mfa-bound-status span:last-child { font-size:14px; margin-top:4px; }
+    .mfa-email-address { color:var(--accent); font-size:14px; overflow-wrap:anywhere; }
     #mfaBindView[hidden], #mfaBoundView[hidden] { display: none !important; }
     .setup-back { border: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 700; padding: 6px 0; display: inline-flex; align-items: center; gap: 8px; }
     .setup-back::before { content: ""; width: 9px; height: 9px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
@@ -334,6 +340,25 @@
 .pin-setup-layer{z-index:50}.pin-setup-layer .finger-dialog{max-height:calc(100% - 48px);overflow:auto;padding-top:28px}.pin-setup-layer p{font-size:14px;line-height:22px;color:var(--muted)}
 .entry-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mfa-pending-notice{background:var(--soft);border:1px solid #c4eee8;border-radius:10px;padding:12px;margin:0 0 16px;color:var(--ink)}.mfa-pending-notice strong{font-size:14px;display:block;margin-bottom:4px}.mfa-pending-notice span{font-size:12px;line-height:18px;display:block}
+
+/* MFA binding/reset only: email dialog follows the supplied reference. */
+#mfaResetOverlay{align-items:center;grid-template-columns:minmax(0,1fr);padding:24px 9.4%;background:rgba(0,0,0,.5)}
+#mfaResetOverlay .reset-sheet{position:relative;max-height:calc(100% - 48px);padding:18px;border-radius:6px;transform:none;overflow:auto;color:#000}
+#mfaResetOverlay .sheet-head{display:block;text-align:center;margin:0;padding:0 18px}
+#mfaResetOverlay .sheet-head h2{font-size:16px;line-height:22px;color:#000;font-weight:700}
+#mfaResetOverlay .email-close{position:absolute;right:9px;top:9px;width:32px;height:32px;border:0;background:transparent;font-size:28px;line-height:1;color:#000}
+#mfaResetOverlay .mfa-email-copy{font-size:13px;line-height:15px;color:#707474;text-align:center;margin:18px 0 22px;overflow-wrap:anywhere}
+.mfa-email-copy span{display:block}
+#mfaEmailCodeArea{width:78%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 auto}
+#mfaEmailCodeArea input{width:100%;min-width:0;aspect-ratio:1;height:auto;border:1px solid #ececec;border-radius:3px;background:#fff;text-align:center;font-size:24px;color:#111;caret-color:#13b5b6;padding:0;outline:0}
+#mfaEmailCodeArea input:focus{background:#effbfb;border-color:#35b6b7;box-shadow:0 0 0 1px #35b6b710}
+#mfaEmailCodeArea input.error{border-color:var(--danger)}
+#mfaResetError{text-align:center;min-height:0;padding:0;margin:8px 0 0;font-size:12px;line-height:17px}
+#mfaResetError:empty{display:none}
+#mfaResetGetCode{display:block;width:auto;height:auto;border:0;background:transparent;color:#13b5b6;font-size:13px;font-weight:400;line-height:20px;min-height:32px;padding:6px;margin:11px auto 24px}
+#mfaResetGetCode:disabled{color:#94dcdd;opacity:1;cursor:default}
+#mfaResetContinue{width:100%;min-height:38px;padding:8px 12px;border:0;border-radius:6px;background:#00b9bb;color:#fff;font-size:16px;font-weight:700;margin:0 0 6px}
+#mfaResetContinue:active{background:#00a9ab}
   </style>
 </head>
 <body>
@@ -368,11 +393,11 @@
         <div class="demo-values" aria-label="Demo values">
           <strong>Demo values</strong>
           <code id="demoPinValue">PIN: 123456</code><code>PIN 设置邮箱验证码: 2468</code><code>新邮箱验证码: 2468</code>
-          <code>Email code: 654321</code>
+          <code>Email code: 654321</code><code>MFA 绑定／重置邮箱验证码: 6543</code>
           <code>MFA code: 987654</code>
         </div>
         <p class="scenario-foot">本地离线模拟，不连接指纹、PIN、邮件或 MFA 服务。开启状态仅用于当前浏览器的本地演示。演示金额与账号不是正式业务参数。</p>
-      <details class="review-notes"><summary>已确认规则</summary><p>iOS / Android 支持指纹和人脸；覆盖提现、修改邮箱、生活账单支付。生物识别替代整套身份验证，与 PIN＋邮箱 / MFA 共用弹框。修改邮箱仍单独验证新邮箱归属。</p><p>默认关闭，按账号＋设备开启；开启前检查可用性，再分两步校验：先 PIN，通过后再校验邮箱 / MFA 动态验证码。未设 PIN 时跳转现有 PIN 设置页；本原型仅以 Toast 说明跳转。关闭只需二次确认。</p><p>连续 5 次失败后不可选，系统解除锁定后恢复；更换操作或重新打开验证不能清除锁定。修改 PIN、修改邮箱、重置 MFA 后，关闭该账号所有设备的开启状态；系统生物信息更新关闭发生变化设备的生物识别。</p><p>最新验证基线以当前交互稿为准：提现与账单采用先 PIN、通过后再邮箱／MFA 的两步验证，修改邮箱先验证新邮箱，再复用完整 PIN＋邮箱／MFA 身份验证；成功后直接登出。提现验证成功的原型仅 Toast 说明跳转提现成功页。账单确认按钮为 Comfirm。MFA 重置成功后为 Pending binding，旧绑定失效并关闭账号全部设备的生物识别；取消新绑定不恢复。埋点：Security 中 MFA Binding 按钮点击、生物识别开关点击。来源：TM-017 用户确认及 Tbay APP 设计规范。</p></details>
+      <details class="review-notes"><summary>已确认规则</summary><p>iOS / Android 支持指纹和人脸；覆盖提现、修改邮箱、生活账单支付。生物识别替代整套身份验证，与 PIN＋邮箱 / MFA 共用弹框。修改邮箱仍单独验证新邮箱归属。</p><p>默认关闭，按账号＋设备开启；开启前检查可用性，再分两步校验：先 PIN，通过后再校验邮箱 / MFA 动态验证码。未设 PIN 时跳转现有 PIN 设置页；本原型仅以 Toast 说明跳转。关闭只需二次确认。</p><p>连续 5 次失败后不可选，系统解除锁定后恢复；更换操作或重新打开验证不能清除锁定。修改 PIN、修改邮箱、重置 MFA 后，关闭该账号所有设备的开启状态；系统生物信息更新关闭发生变化设备的生物识别。</p><p>最新验证基线以当前交互稿为准：提现与账单采用先 PIN、通过后再邮箱／MFA 的两步验证，修改邮箱先验证新邮箱，再复用完整 PIN＋邮箱／MFA 身份验证；成功后直接登出。提现验证成功的原型仅 Toast 说明跳转提现成功页。账单确认按钮为 Comfirm。未绑定 MFA 时先展示状态与说明，点击 Bind MFA 后先验证当前邮箱，通过后再进入二维码／密钥绑定页。MFA 重置成功后为 Pending binding，旧绑定失效并关闭账号全部设备的生物识别；取消新绑定不恢复。埋点：Security 中 MFA Binding 按钮点击、生物识别开关点击。来源：TM-017 用户确认及 Tbay APP 设计规范。</p></details>
       </div>
     </aside>
 
@@ -488,7 +513,12 @@
       <div class="grabber" aria-hidden="true"></div>
       <header class="sheet-head"><button class="setup-back" id="backMfaSetup" type="button">Back</button><h2 id="mfaSetupTitle">Bind MFA</h2><button class="refresh-btn" id="refreshPage" type="button" aria-label="Refresh page">↻</button></header>
       <section class="setup-content">
-        <div id="mfaBindView"><div id="mfaPendingNotice" class="mfa-pending-notice" role="status" hidden><strong>Pending binding</strong><span>Your previous MFA binding has been reset. Bind your authenticator to use MFA again.</span></div>
+        <div id="mfaStatusView">
+          <div class="mfa-bound-status"><div><strong>MFA status</strong><span id="mfaUnboundStatus">Not bound</span></div></div>
+          <div class="mfa-help"><strong>What is MFA?</strong>MFA (Multi-Factor Authentication) adds an extra layer of protection to your account. Use an authenticator app, such as Google Authenticator or Microsoft Authenticator, to generate a one-time 6-digit code for withdrawals and other sensitive actions.</div>
+          <div class="setup-actions"><button id="mfaStartBinding" type="button">Bind MFA</button></div>
+        </div>
+        <div id="mfaBindView" hidden><div id="mfaPendingNotice" class="mfa-pending-notice" role="status" hidden><strong>Pending binding</strong><span>Your previous MFA binding has been reset. Bind your authenticator to use MFA again.</span></div>
         <h3>Step 1: Bind your authenticator</h3>
         <p>Scan the QR code or enter the secret key in your authenticator app.</p>
         <div class="qr-placeholder" aria-label="MFA QR code placeholder"></div>
@@ -510,16 +540,15 @@
   </section>
 
   <section class="reset-overlay" id="mfaResetOverlay" aria-hidden="true">
-    <div class="reset-sheet" role="dialog" aria-modal="true" aria-labelledby="mfaResetTitle">
-      <div class="grabber" aria-hidden="true"></div>
-      <header class="sheet-head"><button class="setup-back" id="backMfaReset" type="button">Back</button><h2 id="mfaResetTitle">Reset MFA</h2><span aria-hidden="true" style="width:40px"></span></header>
-      <section class="reset-content">
-        <h3>Verify your email</h3>
-        <p>Enter the email verification code to reset the current MFA binding and generate a new secret.</p>
-        <div class="reset-code-row"><input class="reset-code-input" id="mfaResetEmailCode" inputmode="numeric" maxlength="6" placeholder="verification code" aria-label="Email verification code"><button class="reset-get-code" id="mfaResetGetCode" type="button">Get Code</button></div>
-        <div class="field-error" id="mfaResetError" role="alert" aria-live="polite"></div>
-        <div class="reset-actions"><button id="mfaResetContinue" type="button">Continue</button></div>
-      </section>
+    <div class="reset-sheet" role="dialog" aria-modal="true" aria-labelledby="mfaResetTitle" aria-describedby="mfaEmailDescription">
+      <header class="sheet-head"><h2 id="mfaResetTitle">Enter Verification Code</h2><button class="email-close" id="backMfaReset" type="button" aria-label="Close email verification">×</button></header>
+      <form id="mfaEmailForm" novalidate>
+        <p class="mfa-email-copy" id="mfaEmailDescription"><span>Verification code sent to</span><span id="mfaEmailAddress"></span></p>
+        <div id="mfaEmailCodeArea" data-code-id="mfaEmailCode" role="group" aria-label="4-digit email verification code"></div>
+        <p class="field-error" id="mfaResetError" role="alert" aria-live="polite"></p>
+        <button class="reset-get-code" id="mfaResetGetCode" type="button">Resend Code</button>
+        <button id="mfaResetContinue" type="submit">Confirm</button>
+      </form>
     </div>
   </section>
 
@@ -567,6 +596,10 @@
       const bio = { enabled: Boolean(initialBinding.enabled), device: initialBinding.locked ? 'locked' : 'ready', verified:false, mode:'pin', purpose:null, attempts:initialBinding.attempts || 0, locked:Boolean(initialBinding.locked), pendingEnable:false };
       let businessScenario = 'withdrawal';
       let mfaOrigin = 'verification';
+      let mfaStage = 'status';
+      let mfaBindingEmailVerified = false;
+      let mfaEmailPurpose = 'binding';
+      const mfaEmailDeadlines = new Map();
       let pinReturnToVerification = false;
       let pinSetupSent = false;
       let pinSetupCooldown = 0, pinSetupTimer;
@@ -595,14 +628,14 @@
       const mfaBindView = document.getElementById('mfaBindView');
       const mfaBoundView = document.getElementById('mfaBoundView');
       const mfaResetOverlay = document.getElementById('mfaResetOverlay');
-      const mfaResetEmailCode = document.getElementById('mfaResetEmailCode');
+      const mfaEmailCodeArea = document.getElementById('mfaEmailCodeArea');
       const mfaResetError = document.getElementById('mfaResetError');
       const mfaResetGetCode = document.getElementById('mfaResetGetCode');
       const toast = document.getElementById('toast');
       let securityResetTimer;
       let toastTimer;
       let emailCooldownTimer;
-      let resetEmailCooldown = 0;
+      let mfaEmailCooldownKey = ''; 
       let resetEmailCooldownTimer;
 
       const showToast = (message) => {
@@ -916,15 +949,31 @@
         securityOverlay.setAttribute('aria-hidden', 'true');
         securityResetTimer = setTimeout(resetSecurityForm, 220);
         mfaSetupError.textContent = '';
-        if (isReset) state.mfaSecret = 'KZ4L 8NQ2 R7MP 6VXD';
+        clearMfaBindingEmail();
+        // A completed reset already verified the current email; only that return can go straight to re-binding.
+        mfaBindingEmailVerified = Boolean(isReset && state.mfaPendingBinding && !state.mfaConfigured);
+        mfaStage = state.mfaConfigured ? 'bound' : mfaBindingEmailVerified ? 'bind' : 'status';
+        if (isReset && mfaBindingEmailVerified) state.mfaSecret = 'KZ4L 8NQ2 R7MP 6VXD';
         renderMfaSetupView();
-        document.getElementById('mfaSecretKey').textContent = state.mfaSecret;
-        mfaSetupCodeArea.replaceChildren(createCodeInput('mfaSetupCode', 'MFA setup code', false));
         mfaSetupOverlay.classList.add('show');
         mfaSetupOverlay.setAttribute('aria-hidden', 'false');
       };
 
+      const clearMfaBindingEmail = () => { mfaBindingEmailVerified = false; };
+
+      document.getElementById('mfaStartBinding').addEventListener('click', () => {
+        if (state.mfaConfigured || mfaStage !== 'status' || !mfaSetupOverlay.classList.contains('show')) return;
+        clearMfaBindingEmail();
+        mfaStage = 'email';
+        openMfaEmail('binding');
+      });
+
       const closeMfaSetup = (returnToSecurity = true) => {
+        mfaBindingEmailVerified = false;
+        mfaStage = 'status';
+        clearMfaBindingEmail();
+        mfaSetupCodeArea.replaceChildren();
+        document.getElementById('mfaSecretKey').textContent = '';
         mfaSetupOverlay.classList.remove('show');
         mfaSetupOverlay.setAttribute('aria-hidden', 'true');
         if (returnToSecurity && mfaOrigin === 'verification') setTimeout(openSecurity, 220);
@@ -933,37 +982,90 @@
 
       const renderMfaSetupView = () => {
         if (!mfaBindView || !mfaBoundView) return;
+        if (state.mfaConfigured) {
+          mfaStage = 'bound';
+          mfaBindingEmailVerified = false;
+        } else if (mfaStage === 'bound' || (mfaStage === 'bind' && !mfaBindingEmailVerified)) {
+          mfaStage = 'status';
+        }
         document.getElementById('mfaPendingNotice').hidden = !state.mfaPendingBinding;
-        mfaBindView.hidden = state.mfaConfigured;
+        document.getElementById('mfaUnboundStatus').textContent = state.mfaPendingBinding ? 'Pending binding' : 'Not bound';
+        document.getElementById('mfaStatusView').hidden = state.mfaConfigured || !['status','email'].includes(mfaStage);
+        mfaBindView.hidden = state.mfaConfigured || mfaStage !== 'bind' || !mfaBindingEmailVerified;
         mfaBoundView.hidden = !state.mfaConfigured;
+        if (!mfaBindView.hidden) {
+          document.getElementById('mfaSecretKey').textContent = state.mfaSecret;
+          if (!mfaSetupCodeArea.children.length) mfaSetupCodeArea.append(createCodeInput('mfaSetupCode', 'MFA setup code', false));
+        } else {
+          document.getElementById('mfaSecretKey').textContent = '';
+          mfaSetupCodeArea.replaceChildren();
+        }
       };
 
-      const openMfaReset = () => {
-        closeBiometric();
-        securityOverlay.classList.remove('show');
-        securityOverlay.setAttribute('aria-hidden', 'true');
-        mfaResetEmailCode.value = '';
+      const maskMfaEmail = email => {
+        const [name, domain] = email.split('@');
+        return name.slice(0, 3) + '*****' + (name.length > 4 ? name.slice(-2) : '') + '@' + domain;
+      };
+      const updateMfaEmailResend = () => {
+        const seconds = Math.max(0, Math.ceil(((mfaEmailDeadlines.get(mfaEmailCooldownKey) || 0) - Date.now()) / 1000));
+        mfaResetGetCode.disabled = seconds > 0;
+        mfaResetGetCode.textContent = seconds > 0 ? `Resend Code ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : 'Resend Code';
+      };
+      const sendMfaEmailCode = () => {
+        if ((mfaEmailDeadlines.get(mfaEmailCooldownKey) || 0) > Date.now()) return;
+        mfaEmailDeadlines.set(mfaEmailCooldownKey, Date.now() + 60000);
+        clearCode('mfaEmailCode');
         mfaResetError.textContent = '';
-        resetEmailCooldown = 60;
-        mfaResetGetCode.disabled = true;
-        mfaResetGetCode.textContent = '60s';
-        clearInterval(resetEmailCooldownTimer);
-        resetEmailCooldownTimer = setInterval(() => {
-          resetEmailCooldown -= 1;
-          mfaResetGetCode.textContent = resetEmailCooldown > 0 ? `${resetEmailCooldown}s` : 'Get Code';
-          mfaResetGetCode.disabled = resetEmailCooldown > 0;
-          if (resetEmailCooldown <= 0) clearInterval(resetEmailCooldownTimer);
-        }, 1000);
-        mfaResetOverlay.classList.add('show');
-        mfaResetOverlay.setAttribute('aria-hidden', 'false');
-        mfaResetEmailCode.focus();
+        updateMfaEmailResend();
       };
-
-      const closeMfaReset = (returnToSecurity = true) => {
-        mfaResetOverlay.classList.remove('show');
-        mfaResetOverlay.setAttribute('aria-hidden', 'true');
+      const openMfaEmail = purpose => {
+        mfaEmailPurpose = purpose;
+        mfaEmailCooldownKey = scope.account + ':' + purpose + ':' + currentEmail;
+        clearTimeout(securityResetTimer);
+        mfaEmailCodeArea.replaceChildren();
+        for (let index = 0; index < 4; index++) {
+          const input = document.createElement('input');
+          input.className = 'code-digit';
+          input.type = 'text';input.inputMode = 'numeric';input.maxLength = 1;input.pattern = '[0-9]';
+          input.autocomplete = index === 0 ? 'one-time-code' : 'off';
+          input.setAttribute('aria-label', `Email verification code, digit ${index + 1} of 4`);
+          input.addEventListener('input', () => {
+            input.value = input.value.replace(/\D/g, '').slice(-1);
+            mfaResetError.textContent = '';input.classList.remove('error');
+            if (input.value) input.nextElementSibling?.focus();
+          });
+          input.addEventListener('keydown', event => {
+            if ((event.key === 'Backspace' && !input.value) || event.key === 'ArrowLeft') input.previousElementSibling?.focus();
+            if (event.key === 'ArrowRight') input.nextElementSibling?.focus();
+          });
+          input.addEventListener('paste', event => {
+            event.preventDefault();
+            const value = (event.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, 4 - index);
+            const inputs = [...mfaEmailCodeArea.querySelectorAll('input')];
+            value.split('').forEach((digit, offset) => inputs[index + offset].value = digit);
+            inputs.forEach(digit => digit.classList.remove('error'));mfaResetError.textContent = '';
+            inputs[Math.min(3, index + value.length)]?.focus();
+          });
+          mfaEmailCodeArea.append(input);
+        }
+        document.getElementById('mfaEmailAddress').textContent = maskMfaEmail(currentEmail);
+        mfaResetError.textContent = '';
+        mfaSetupOverlay.inert = true;
+        document.querySelector('#mfaSetupOverlay .setup-sheet').setAttribute('aria-modal', 'false');
+        mfaResetOverlay.classList.add('show');mfaResetOverlay.setAttribute('aria-hidden', 'false');
+        sendMfaEmailCode();updateMfaEmailResend();
         clearInterval(resetEmailCooldownTimer);
-        if (returnToSecurity) setTimeout(() => openMfaSetup(false, mfaOrigin), 220);
+        resetEmailCooldownTimer = setInterval(updateMfaEmailResend, 250);
+        mfaEmailCodeArea.querySelector('input').focus();
+      };
+      const openMfaReset = () => { if (state.mfaConfigured) openMfaEmail('reset'); };
+      const closeMfaReset = (cancel = true) => {
+        mfaResetOverlay.classList.remove('show');mfaResetOverlay.setAttribute('aria-hidden', 'true');
+        clearInterval(resetEmailCooldownTimer);clearCode('mfaEmailCode');mfaResetError.textContent = '';
+        mfaSetupOverlay.inert = false;
+        document.querySelector('#mfaSetupOverlay .setup-sheet').setAttribute('aria-modal', 'true');
+        if (cancel && mfaEmailPurpose === 'binding') { mfaStage = 'status';clearMfaBindingEmail();renderMfaSetupView(); }
+        if (cancel) document.getElementById(mfaEmailPurpose === 'binding' ? 'mfaStartBinding' : 'mfaRebindButton').focus();
       };
 
       const syncScenarioState = () => {
@@ -1007,7 +1109,15 @@
       mfaMethod.addEventListener('click', () => setMethod('mfa'));
       document.getElementById('closeDialog').addEventListener('click', hideSecurity);
       document.getElementById('doneButton').addEventListener('click', hideSecurity);
-      document.getElementById('backMfaSetup').addEventListener('click', () => closeMfaSetup(true));
+      document.getElementById('backMfaSetup').addEventListener('click', () => {
+        if (!state.mfaConfigured && (mfaStage === 'email' || mfaStage === 'bind')) {
+          mfaStage = 'status';
+          mfaBindingEmailVerified = false;
+          clearMfaBindingEmail();
+          renderMfaSetupView();
+          document.getElementById('mfaStartBinding').focus();
+        } else closeMfaSetup(true);
+      });
       document.getElementById('copyMfaSecret').addEventListener('click', async () => {
         const secret = document.getElementById('mfaSecretKey').textContent.trim();
         try {
@@ -1041,48 +1151,37 @@
       });
       document.getElementById('refreshPage').addEventListener('click', () => {
         mfaSetupError.textContent = '';
-        mfaSetupCodeArea.replaceChildren(createCodeInput('mfaSetupCode', 'MFA setup code', false));
-        showToast('MFA setup refreshed');
+        if (mfaStage === 'bind' && mfaBindingEmailVerified) mfaSetupCodeArea.replaceChildren(createCodeInput('mfaSetupCode', 'MFA setup code', false));
+        renderMfaSetupView();
+        showToast(mfaStage === 'bind' ? 'MFA setup refreshed' : 'MFA status refreshed');
       });
       document.getElementById('mfaRebindButton').addEventListener('click', openMfaReset);
       document.getElementById('backMfaReset').addEventListener('click', () => closeMfaReset(true));
-      mfaResetGetCode.addEventListener('click', () => {
-        if (resetEmailCooldown > 0) return;
-        resetEmailCooldown = 60;
-        mfaResetGetCode.disabled = true;
-        mfaResetGetCode.textContent = '60s';
-        clearInterval(resetEmailCooldownTimer);
-        resetEmailCooldownTimer = setInterval(() => {
-          resetEmailCooldown -= 1;
-          mfaResetGetCode.textContent = resetEmailCooldown > 0 ? `${resetEmailCooldown}s` : 'Get Code';
-          mfaResetGetCode.disabled = resetEmailCooldown > 0;
-          if (resetEmailCooldown <= 0) clearInterval(resetEmailCooldownTimer);
-        }, 1000);
-      });
-      mfaResetEmailCode.addEventListener('input', () => {
-        mfaResetEmailCode.value = mfaResetEmailCode.value.replace(/\D/g, '').slice(0, 6);
-        mfaResetEmailCode.classList.remove('error');
+      mfaResetGetCode.addEventListener('click', () => { if (mfaResetOverlay.classList.contains('show')) sendMfaEmailCode(); });
+      document.getElementById('mfaEmailForm').addEventListener('submit', event => {
+        event.preventDefault();
+        if (!mfaResetOverlay.classList.contains('show')) return;
+        const code = readCode('mfaEmailCode');
         mfaResetError.textContent = '';
-      });
-      document.getElementById('mfaResetContinue').addEventListener('click', () => {
-        mfaResetError.textContent = '';
-        if (mfaResetEmailCode.value !== expected.email) {
-          mfaResetError.textContent = 'Incorrect email verification code.';
-          mfaResetEmailCode.classList.add('error');
-          mfaResetEmailCode.value = '';
-          return;
+        if (code.length !== 4) { mfaResetError.textContent = 'Enter the 4-digit verification code.';return; }
+        if (code !== '6543') {
+          mfaResetError.textContent = 'Incorrect or expired email code.';
+          clearCode('mfaEmailCode');markCodeError('mfaEmailCode');mfaEmailCodeArea.querySelector('input').focus();return;
         }
-        invalidateBiometrics('mfa_reset', 'account');
-        state.mfaConfigured = false;
-        state.mfaPendingBinding = true;
-        mfaSet.checked = false;
-        mfaNotSet.checked = true;
-        syncScenarioState();
         closeMfaReset(false);
-        showToast('MFA reset. Biometric authentication turned off.');
-        setTimeout(() => openMfaSetup(true), 220);
+        if (mfaEmailPurpose === 'binding') {
+          if (state.mfaConfigured || mfaStage !== 'email' || !mfaSetupOverlay.classList.contains('show')) return;
+          mfaBindingEmailVerified = true;mfaStage = 'bind';renderMfaSetupView();
+          document.querySelector('#mfaSetupCodeArea input')?.focus();return;
+        }
+        if (!state.mfaConfigured) return;
+        invalidateBiometrics('mfa_reset', 'account');
+        state.mfaConfigured = false;state.mfaPendingBinding = true;mfaSet.checked = false;mfaNotSet.checked = true;
+        syncScenarioState();showToast('MFA reset. Biometric authentication turned off.');
+        openMfaSetup(true);
       });
       document.getElementById('mfaSetupVerify').addEventListener('click', () => {
+        if (!mfaSetupOverlay.classList.contains('show') || mfaStage !== 'bind' || !mfaBindingEmailVerified || state.mfaConfigured) return;
         mfaSetupError.textContent = '';
         const code = readCode('mfaSetupCode');
         if (code !== expected.mfa) {
@@ -1152,6 +1251,7 @@
         section.addEventListener('click', (event) => event.stopPropagation());
       });
       document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && mfaResetOverlay.classList.contains('show')) { event.stopImmediatePropagation();closeMfaReset(true);return; }
         if (event.key === 'Escape' && securityOverlay.classList.contains('show')) hideSecurity();
       });
 
@@ -1366,9 +1466,10 @@
         if(result==='success'){bio.attempts=0;completeWithdrawal('fingerprint');}
       });
       $('resetScenario').addEventListener('click',()=>{
+        mfaStage='status';mfaBindingEmailVerified=false;clearMfaBindingEmail();
         bio.pendingEnable=false; closeBiometric(); ['personalCenter','fingerSettings','disableOverlay'].forEach(id=>$(id).hidden=true);
         mfaSetupOverlay.classList.remove('show');mfaSetupOverlay.setAttribute('aria-hidden','true');
-        mfaResetOverlay.classList.remove('show');mfaResetOverlay.setAttribute('aria-hidden','true');
+        closeMfaReset(false);mfaEmailDeadlines.clear();
         clearInterval(resetEmailCooldownTimer);
         bio.device='ready';bio.enabled=false;bio.verified=false;bio.mode='pin';bio.attempts=0;bio.locked=false;
         bindingStore={};deviceLocks={};deviceAttemptCounts={};Object.keys(mfaStateByAccount).forEach(key=>delete mfaStateByAccount[key]); scope.account='account-a';scope.device='device-1';scope.platform='ios';scope.kind='fingerprint';

@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Tbay Charity Activity</title>
+  <style>
+    :root {
+      --surface: #ffffff;
+      --page: #f5f6fa;
+      --soft: #f5f6fa;
+      --line: #ededee;
+      --primary: #00cccc;
+      --primary-action: #00bfbf;
+      --primary-press: #009b9b;
+      --ink: #011314;
+      --text: #333333;
+      --secondary: #4b5e7b;
+      --muted: #959eb0;
+      --warning: #ff7a28;
+      --font: Avenir, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-width: 320px;
+      background: #e9edef;
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { border: 0; cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #008f9a; outline-offset: 2px; }
+    img { display: block; max-width: 100%; }
+    h1, h2, h3, p { margin: 0; }
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .page-layout {
+      min-height: 100dvh;
+      padding: 22px 0 28px;
+    }
+    .activity-console {
+      position: fixed;
+      left: 18px;
+      top: 26px;
+      z-index: 20;
+      width: 152px;
+      display: grid;
+      gap: 9px;
+      padding: 12px;
+      border: 1px solid #cfd8dc;
+      border-radius: 10px;
+      background: #fff;
+      color: #173b45;
+      font-size: 12px;
+      box-shadow: 0 10px 30px #0926311a;
+    }
+    .activity-console strong { color: #072f36; font-size: 13px; }
+    .activity-console span { color: #6b7d84; line-height: 1.35; }
+    .console-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .console-switch button {
+      height: 30px;
+      padding: 0 4px;
+      border: 1px solid #d8e4e6;
+      border-radius: 999px;
+      background: #fff;
+      color: #536469;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .console-switch button[aria-pressed="true"] {
+      border-color: var(--primary-action);
+      background: #eafafa;
+      color: #00666a;
+    }
+    .app {
+      position: relative;
+      width: 393px;
+      height: min(852px, calc(100dvh - 50px));
+      min-height: 530px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--page);
+      box-shadow: 0 18px 42px #092f441f;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 2;
+      height: 53px;
+      display: grid;
+      grid-template-columns: 53px 1fr 84px;
+      align-items: center;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .icon-button {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      margin: auto;
+      padding: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink);
+    }
+    .icon-button:hover { background: #effafa; }
+    .topbar h1 {
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 20px;
+      line-height: 26px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .arrow-back {
+      width: 13px;
+      height: 13px;
+      border-left: 2px solid #111;
+      border-bottom: 2px solid #111;
+      transform: rotate(45deg) translate(2px, -2px);
+    }
+    .head-actions { display: grid; grid-template-columns: 42px 42px; }
+    .action-icon { font-size: 19px; line-height: 1; font-weight: 600; }
+
+    .scroll {
+      height: calc(100% - 53px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      padding-bottom: max(18px, env(safe-area-inset-bottom));
+    }
+    .scroll::-webkit-scrollbar { display: none; }
+
+    .subscreen {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--page);
+    }
+    .subscreen-top {
+      flex: none;
+      height: 53px;
+      display: grid;
+      grid-template-columns: 53px 1fr 53px;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .subscreen-top h1 {
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 20px;
+      line-height: 26px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .subscreen-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      padding: 16px 21px max(18px, env(safe-area-inset-bottom));
+    }
+    .subscreen-scroll::-webkit-scrollbar { display: none; }
+    .list-caption {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 16px;
+    }
+    .record-card {
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: 0 5px 15px #00000008;
+    }
+    .record-card + .record-card { margin-top: 10px; }
+    .record-time {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .record-time time { color: var(--muted); font-size: 11px; }
+    .record-coins { color: #00666a; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .record-status { font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .record-status.ongoing { color: var(--warning); }
+    .record-status.achieved { color: #006f4a; }
+    .record-status.coming { color: var(--primary-action); }
+    .record-name {
+      display: block;
+      margin-top: 6px;
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 20px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .record-name.history-name { margin-top: 0; }
+    .record-detail {
+      display: block;
+      margin-top: 4px;
+      color: var(--secondary);
+      font-size: 12px;
+      line-height: 18px;
+    }
+    .record-goal {
+      display: block;
+      margin-top: 6px;
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 600;
+    }
+    .map-screen-body {
+      position: relative;
+      min-height: 520px;
+    }
+    .map-screen-body svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .map-marker {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      transform: translate(-50%, -100%);
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--primary-action);
+      font-size: 17px;
+      box-shadow: 0 5px 15px #00000022;
+    }
+    .map-marker.active { background: var(--primary-action); color: #fff; }
+    .school-popup {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      transform: translate(-50%, calc(-100% - 48px));
+      width: min(280px, calc(100% - 28px));
+      z-index: 1;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: 0 10px 30px #00000026;
+    }
+    .school-popup .record-name { margin-top: 0; }
+    .list-end {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 176px;
+      padding: 22px 21px 20px;
+      background: #00384b;
+      color: #fff;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -56px;
+      top: -34px;
+      width: 152px;
+      height: 152px;
+      border: 18px solid #00cccc29;
+      border-radius: 50%;
+    }
+    .hero-mark {
+      position: relative;
+      z-index: 1;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fff;
+      color: #008a8a;
+      font-size: 22px;
+    }
+    .hero h2 {
+      position: relative;
+      z-index: 1;
+      margin-top: 16px;
+      font-size: 23px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+    .hero p {
+      position: relative;
+      z-index: 1;
+      margin-top: 7px;
+      max-width: 260px;
+      color: #d7f6f6;
+      font-size: 13px;
+      line-height: 19px;
+    }
+    .hero-stats {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .hero-stat {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 9px;
+      border: 1px solid #ffffff33;
+      border-radius: 8px;
+      background: #ffffff14;
+    }
+    .hero-stat strong { display: block; font-size: 18px; line-height: 23px; }
+    .hero-stat span { display: block; margin-top: 2px; color: #d7f6f6; font-size: 11px; }
+
+    .section { padding: 16px 21px 0; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .section-head h2 {
+      min-width: 0;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      margin-left: 6px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #fff2e2;
+      color: #c55b00;
+      font-size: 10px;
+      font-weight: 600;
+      vertical-align: 2px;
+    }
+    .link-button {
+      flex: none;
+      padding: 0;
+      background: transparent;
+      color: #00a9af;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .card {
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: 0 5px 15px #00000008;
+    }
+    .donate-card { padding: 14px; }
+    .now-funding { display: flex; align-items: center; gap: 10px; }
+    .now-funding img { width: 38px; height: 38px; object-fit: contain; }
+    .now-funding strong { display: block; color: var(--ink); font-size: 13px; line-height: 18px; }
+    .now-funding span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .goal { margin-top: 14px; }
+    .goal-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .goal-row strong { color: var(--ink); font-size: 20px; line-height: 25px; }
+    .goal-row span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .track { height: 8px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: #e8f7f7; }
+    .fill { width: 73%; height: 100%; border-radius: inherit; background: var(--primary); }
+    .track-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .amount-picker {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 15px;
+    }
+    .amount-chip {
+      min-height: 40px;
+      overflow: hidden;
+      padding: 0 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+      color: var(--secondary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .amount-chip[aria-pressed="true"] {
+      border-color: var(--primary-action);
+      background: #eafafa;
+      color: #00666a;
+    }
+    .donate-primary {
+      width: 100%;
+      height: 48px;
+      margin-top: 13px;
+      border-radius: 999px;
+      background: var(--primary-action);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .donate-primary:active { background: var(--primary-press); }
+    .disclosure {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 17px;
+      text-align: center;
+    }
+
+    .steps { padding: 14px; }
+    .step { display: flex; align-items: flex-start; gap: 11px; }
+    .step + .step { margin-top: 12px; }
+    .step-num {
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #eafafa;
+      color: #008a8a;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .step p { color: var(--text); font-size: 13px; line-height: 19px; }
+    .step strong { color: var(--ink); font-weight: 600; }
+
+    .impact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      min-height: 68px;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 12px;
+      background: #e6f1fb;
+      color: inherit;
+      text-align: left;
+      box-shadow: none;
+    }
+    .impact-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .impact-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #185fa5;
+      font-size: 12px;
+      line-height: 17px;
+      font-weight: 500;
+    }
+    .impact strong {
+      display: block;
+      margin-top: 3px;
+      color: #0c447c;
+      font-size: 18px;
+      line-height: 24px;
+    }
+    .impact-detail {
+      display: block;
+      margin-top: 2px;
+      overflow: hidden;
+      color: #185fa5;
+      font-size: 11px;
+      line-height: 16px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .impact-chevron {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: transparent;
+      color: #185fa5;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .contributors { padding: 14px; }
+    .rank-row { display: flex; align-items: center; gap: 10px; }
+    .rank-row + .rank-row { margin-top: 11px; }
+    .rank { width: 17px; color: var(--ink); font-size: 13px; font-weight: 700; }
+    .rank.gold { color: #ba7517; }
+    .rank.silver { color: #787878; }
+    .avatar {
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #eafafa;
+      color: #008a8a;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .rank-row .name { flex: 1; min-width: 0; overflow: hidden; color: var(--text); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-row .coins { color: var(--ink); font-size: 13px; font-weight: 700; }
+
+    .media-card {
+      position: relative;
+      display: block;
+      width: 100%;
+      min-height: 136px;
+      overflow: hidden;
+      padding: 0;
+      background: linear-gradient(130deg, #00384b, #006f6f);
+      color: #fff;
+      text-align: left;
+    }
+    .media-card::before {
+      content: "";
+      position: absolute;
+      inset: 22px 34px;
+      border-radius: 8px;
+      background: #ffffff17;
+    }
+    .media-label {
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      max-width: calc(100% - 28px);
+      font-size: 13px;
+      line-height: 19px;
+      font-weight: 600;
+      text-shadow: 0 1px 6px #00000080;
+    }
+    .media-icon {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 46px;
+      height: 46px;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #ffffffcc;
+      color: #00384b;
+      font-size: 18px;
+    }
+
+    .map-card {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: 0 5px 15px #00000008;
+    }
+    .map-visual {
+      position: relative;
+      min-height: 148px;
+      background: #d7f0f4;
+    }
+    .map-visual svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .map-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+    }
+    .map-footer strong { color: var(--ink); font-size: 14px; line-height: 20px; }
+    .map-footer span { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+    .school-list { padding: 0 14px; }
+    .school { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .school:last-child { padding-bottom: 0; border-bottom: 0; }
+    .school time { display: block; color: var(--muted); font-size: 11px; }
+    .school strong { display: block; margin-top: 4px; color: var(--ink); font-size: 14px; line-height: 20px; }
+    .school span { display: block; margin-top: 3px; color: var(--secondary); font-size: 12px; line-height: 18px; }
+
+    .about { padding: 14px; }
+    .about p { color: var(--secondary); font-size: 12px; line-height: 19px; }
+
+    .share {
+      margin: 16px 21px 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: #eafafa;
+      text-align: center;
+    }
+    .share strong { display: block; color: #00666a; font-size: 14px; line-height: 21px; }
+    .share p { margin-top: 4px; color: var(--secondary); font-size: 11px; line-height: 17px; }
+    .share button {
+      width: 100%;
+      height: 42px;
+      margin-top: 12px;
+      border-radius: 999px;
+      background: var(--primary-action);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .share small { display: block; margin-top: 8px; color: var(--muted); font-size: 10px; line-height: 16px; }
+
+    .modal-veil {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(0, 0, 0, .5);
+    }
+    .confirm-modal {
+      width: 100%;
+      max-width: 311px;
+      padding: 20px 18px 18px;
+      border-radius: 12px;
+      background: var(--surface);
+      text-align: center;
+    }
+    .confirm-mark {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #eafafa;
+      color: #008a8a;
+      font-size: 20px;
+    }
+    .confirm-modal h2 {
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 600;
+    }
+    .confirm-modal.failure h2 { color: var(--error); }
+    .confirm-copy {
+      margin-top: 8px;
+      color: var(--secondary);
+      font-size: 12px;
+      line-height: 18px;
+    }
+    .confirm-copy strong { color: var(--ink); font-weight: 600; }
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .secondary-button {
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--secondary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .confirm-button {
+      height: 42px;
+      border-radius: 999px;
+      background: var(--primary-action);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .result-button { grid-column: 1 / -1; }
+
+    @media (max-width: 430px) {
+      .page-layout { padding: 0; }
+      .app { width: 100%; height: 100dvh; min-height: 100dvh; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="activity-console" aria-label="Activity state console">
+    <strong>控制台</strong>
+    <span>切换查看慈善活动状态</span>
+    <div class="console-switch">
+      <button type="button" id="console-open" aria-pressed="true">活动开启</button>
+      <button type="button" id="console-closed" aria-pressed="false">活动关闭</button>
+    </div>
+  </aside>
+
+  <div class="page-layout">
+    <main class="app">
+      <header class="topbar">
+        <button class="icon-button" id="back" type="button" aria-label="Back">
+          <span class="arrow-back" aria-hidden="true"></span>
+        </button>
+        <h1>Tbay charity</h1>
+        <div class="head-actions">
+          <button class="icon-button action-icon" id="share-top" type="button" aria-label="Share impact">↗</button>
+          <button class="icon-button action-icon" id="rules" type="button" aria-label="Compliance rules">?</button>
+        </div>
+      </header>
+
+      <div class="scroll" id="main-scroll">
+        <section class="hero" aria-labelledby="campaign-title">
+          <div class="hero-mark" aria-hidden="true">♥</div>
+          <h2 id="campaign-title">Donating 1,000 schools</h2>
+          <p>Tomorrow with Tbay, tomorrow with Africa</p>
+          <div class="hero-stats">
+            <div class="hero-stat"><strong>70</strong><span>schools</span></div>
+            <div class="hero-stat"><strong>5</strong><span>countries</span></div>
+            <div class="hero-stat"><strong>10k+</strong><span>students</span></div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="donate-title">
+          <div class="section-head">
+            <h2 id="donate-title">Donate your coins<span class="badge">NEW</span></h2>
+          </div>
+          <div class="card donate-card">
+            <div class="now-funding">
+              <img src="charity-assets/charity.png" alt="">
+              <div>
+                <strong>Lagos Anglican Nursery &amp; Primary</strong>
+                <span>Books and supplies for the school in progress</span>
+              </div>
+            </div>
+            <div class="goal">
+              <div class="goal-row">
+                <strong id="campaign-coins">18,240 coins</strong>
+                <span>of 25,000 goal</span>
+              </div>
+            </div>
+            <div class="track" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="25000" aria-valuenow="18240" aria-label="Charity coin goal progress">
+              <div class="fill"></div>
+            </div>
+            <div class="track-meta"><span id="progress-percent">73% funded</span><span>1 coin = ₦1</span></div>
+            <div class="amount-picker" role="group" aria-label="Select donation entry amount">
+              <button class="amount-chip" type="button" data-amount="10" aria-pressed="false">10</button>
+              <button class="amount-chip" type="button" data-amount="50" aria-pressed="false">50</button>
+              <button class="amount-chip" type="button" data-amount="100" aria-pressed="true">100</button>
+              <button class="amount-chip" type="button" data-amount="all" aria-pressed="false">All Coins</button>
+            </div>
+            <button class="donate-primary" id="donate-open" type="button">Donate coins</button>
+            <p class="disclosure">Coins are a free reward · Tbay makes the cash donation on your behalf</p>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="how-title">
+          <div class="section-head">
+            <h2 id="how-title">How it works<span class="badge">NEW</span></h2>
+          </div>
+          <div class="card steps">
+            <div class="step"><span class="step-num">1</span><p>You give the coins you earn from <strong>trades &amp; check-ins</strong>.</p></div>
+            <div class="step"><span class="step-num">2</span><p><strong>Tbay</strong> makes a matching cash donation on your behalf.</p></div>
+            <div class="step"><span class="step-num">3</span><p>Funds buy <strong>books &amp; supplies</strong> for the school in progress.</p></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <button class="impact" id="impact-card" type="button">
+            <span class="impact-content">
+              <span class="impact-label">Your impact<span class="badge">NEW</span></span>
+              <strong id="impact-coins">420 coins given</strong>
+              <span class="impact-detail" id="impact-detail">Tbay donated ₦420 in your name · tap for history</span>
+            </span>
+            <span class="impact-chevron" aria-hidden="true">›</span>
+          </button>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>Top contributors<span class="badge">NEW</span></h2>
+            <button class="link-button" type="button">Ranked by coins given</button>
+          </div>
+          <div class="card contributors">
+            <div class="rank-row">
+              <span class="rank gold">1</span><span class="avatar">A</span><span class="name">A**a O.</span><span class="coins">8,200</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank silver">2</span><span class="avatar">C</span><span class="name">C***i N.</span><span class="coins">6,540</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank silver">3</span><span class="avatar">B</span><span class="name">B**a T.</span><span class="coins">5,100</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>Latest charity video</h2></div>
+          <button class="card media-card" type="button" id="video">
+            <span class="media-icon" aria-hidden="true">▶</span>
+            <span class="media-label">School supplies delivery</span>
+            <span class="sr-only">Play latest charity video</span>
+          </button>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>Our footprints</h2></div>
+          <button class="card map-card" type="button" id="footprint">
+            <div class="map-visual" aria-hidden="true">
+              <svg viewBox="0 0 351 148" role="presentation">
+                <rect width="351" height="148" fill="#d7f0f4"/>
+                <path d="M15 26c37-20 78-5 111 12s62 4 95-8 66-6 108 10v96H15Z" fill="#eafafa"/>
+                <path d="M17 54c32 3 60-17 92-12s52 28 84 22 66-16 118-4" fill="none" stroke="#ffffff" stroke-width="6" opacity=".55"/>
+                <path d="M18 92c34 8 70-13 104-4s58 27 96 18 62-19 111-8" fill="none" stroke="#ffffff" stroke-width="5" opacity=".42"/>
+                <g>
+                  <circle cx="56" cy="58" r="9" fill="#00bfbf"/><circle cx="56" cy="58" r="16" fill="#00bfbf" opacity=".16"/>
+                  <circle cx="126" cy="83" r="8" fill="#00bfbf"/><circle cx="126" cy="83" r="15" fill="#00bfbf" opacity=".16"/>
+                  <circle cx="190" cy="48" r="10" fill="#00bfbf"/><circle cx="190" cy="48" r="18" fill="#00bfbf" opacity=".16"/>
+                  <circle cx="256" cy="92" r="9" fill="#00bfbf"/><circle cx="256" cy="92" r="17" fill="#00bfbf" opacity=".16"/>
+                  <circle cx="309" cy="61" r="7" fill="#00bfbf"/><circle cx="309" cy="61" r="13" fill="#00bfbf" opacity=".16"/>
+                </g>
+                <g font-family="Avenir, Helvetica, Arial, sans-serif" font-size="9" fill="#52646a">
+                  <text x="41" y="43">Lagos · 12</text>
+                  <text x="112" y="107">Abuja · 9</text>
+                  <text x="176" y="34">Nairobi · 15</text>
+                  <text x="238" y="114">Accra · 11</text>
+                  <text x="284" y="48">Kampala · 8</text>
+                </g>
+              </svg>
+            </div>
+            <div class="map-footer">
+              <strong>Schools map</strong>
+              <span>70 schools · 5 countries</span>
+            </div>
+          </button>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>Schools supported</h2>
+            <button class="link-button" id="schools-link" type="button">See all ›</button>
+          </div>
+          <div class="card school-list">
+            <article class="school">
+              <time datetime="2025-02-10">2025-02-10 · latest</time>
+              <strong>Lagos Anglican Nursery &amp; Primary</strong>
+              <span>Exercise books, pens, water bottles, footballs</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head"><h2>About Tbay</h2></div>
+          <div class="card about">
+            <p>A global peer-to-peer gift card trading platform, founded 2020, giving back through education across Africa.</p>
+          </div>
+        </section>
+
+        <section class="share">
+          <strong>₦20 donated by Tbay for every transaction you make</strong>
+          <p>Share to let more people join</p>
+          <button id="share-bottom" type="button">↗ Share my impact</button>
+          <small>Generates a snapshot of the coins you've given — or the charity story if you haven't given yet.</small>
+        </section>
+
+      </div>
+
+      <div class="subscreen" id="history-screen" aria-labelledby="history-title" hidden>
+        <header class="subscreen-top">
+          <button class="icon-button sub-back" data-back-to="main" type="button" aria-label="Back to charity">
+            <span class="arrow-back" aria-hidden="true"></span>
+          </button>
+          <h1 id="history-title">Donation history</h1>
+          <div class="head-spacer"></div>
+        </header>
+        <div class="subscreen-scroll">
+          <div id="history-list"></div>
+          <p class="list-end">No more data</p>
+        </div>
+      </div>
+
+      <div class="subscreen" id="schools-screen" aria-labelledby="schools-title" hidden>
+        <header class="subscreen-top">
+          <button class="icon-button sub-back" data-back-to="main" type="button" aria-label="Back to charity">
+            <span class="arrow-back" aria-hidden="true"></span>
+          </button>
+          <h1 id="schools-title">Supported schools</h1>
+          <div class="head-spacer"></div>
+        </header>
+        <div class="subscreen-scroll">
+          <div id="schools-list"></div>
+          <p class="list-end">No more data</p>
+        </div>
+      </div>
+
+      <div class="subscreen" id="map-screen" aria-labelledby="map-title" hidden>
+        <header class="subscreen-top">
+          <button class="icon-button sub-back" data-back-to="main" type="button" aria-label="Back to charity">
+            <span class="arrow-back" aria-hidden="true"></span>
+          </button>
+          <h1 id="map-title">Tbay Charity</h1>
+          <div class="head-spacer"></div>
+        </header>
+        <div class="map-screen-body">
+          <svg viewBox="0 0 393 660" role="img" aria-label="School locations map">
+            <rect width="393" height="660" fill="#e7f1e4"/>
+            <path d="M-10 88C82 58 146 110 238 86s108-52 175-30v604H-10Z" fill="#dcebd8"/>
+            <path d="M-10 210c104 22 181-24 270 6s94 64 143 56" fill="none" stroke="#fff" stroke-width="7" opacity=".72"/>
+            <path d="M12 330c88 14 168-18 245 12s88 48 146 46" fill="none" stroke="#fff" stroke-width="5" opacity=".56"/>
+            <path d="M-10 470c104 8 175-32 259 0s96 52 154 46" fill="none" stroke="#fff" stroke-width="6" opacity=".48"/>
+            <rect x="52" y="112" width="56" height="24" rx="5" fill="#fff" stroke="#b9c9b3"/><text x="80" y="128" text-anchor="middle" font-size="10" fill="#657364">A7</text>
+            <rect x="286" y="262" width="56" height="24" rx="5" fill="#fff" stroke="#b9c9b3"/><text x="314" y="278" text-anchor="middle" font-size="10" fill="#657364">F202</text>
+            <rect x="58" y="492" width="52" height="24" rx="5" fill="#fff" stroke="#b9c9b3"/><text x="84" y="508" text-anchor="middle" font-size="10" fill="#657364">E1</text>
+            <g fill="#fff" stroke="#8ba790" stroke-width="1">
+              <circle cx="82" cy="212" r="5"/><circle cx="146" cy="248" r="5"/><circle cx="234" cy="212" r="5"/><circle cx="302" cy="330" r="5"/><circle cx="136" cy="418" r="5"/><circle cx="214" cy="492" r="5"/><circle cx="114" cy="588" r="5"/><circle cx="286" cy="572" r="5"/>
+            </g>
+            <g font-family="Avenir, Helvetica, Arial, sans-serif" font-size="12" fill="#4d5f5c">
+              <text x="158" y="128">Ilorin</text>
+              <text x="232" y="196">Ogbomosho</text>
+              <text x="252" y="280">Oshogbo</text>
+              <text x="86" y="292">Oyo</text>
+              <text x="286" y="368">Ife</text>
+              <text x="178" y="428">Ibadan</text>
+              <text x="80" y="524">Abeokuta</text>
+              <text x="216" y="566">Ijebu Ode</text>
+              <text x="112" y="626">Lagos</text>
+            </g>
+            <path d="M-10 634c116 24 250 18 413-8v44H-10Z" fill="#a9d3e2"/>
+          </svg>
+          <div id="map-markers"></div>
+          <div class="school-popup" id="school-popup" hidden></div>
+        </div>
+      </div>
+
+      <div class="modal-veil" id="confirm-veil" hidden>
+        <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+          <div class="confirm-mark" aria-hidden="true">♥</div>
+          <h2 id="confirm-title">Confirm donation</h2>
+          <p class="confirm-copy">You're giving <strong id="confirm-amount">100 coins</strong>. Tbay will donate the same value to charity on your behalf.</p>
+          <div class="confirm-actions">
+            <button class="secondary-button" id="confirm-cancel" type="button">Cancel</button>
+            <button class="confirm-button" id="confirm-yes" type="button">Confirm</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal-veil" id="result-veil" hidden>
+        <section class="confirm-modal" id="result-modal" role="alertdialog" aria-modal="true" aria-labelledby="result-title" aria-describedby="result-copy">
+          <div class="confirm-mark" id="result-mark" aria-hidden="true">♥</div>
+          <h2 id="result-title">Donation successful</h2>
+          <p class="confirm-copy" id="result-copy">Thank you for joining this donation. Tbay will contribute the same value and keep you updated on its impact.</p>
+          <div class="confirm-actions">
+            <button class="secondary-button result-button" id="result-close" type="button">Done</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const state = {
+      activityOpen: true,
+      amount: 100,
+      selectedEntry: "100",
+      available: 904,
+      given: 420,
+      campaignCoins: 18240,
+      goal: 25000,
+      donations: [
+        { time: "2026-02-11 15:22", coins: 420 },
+        { time: "2026-01-29 09:47", coins: 100 },
+        { time: "2026-01-12 18:05", coins: 50 }
+      ],
+      schools: [
+        { id: "sch-kano", date: "2026-03-01", name: "Kano Central Primary School", content: "Classroom library books, writing materials, sports kits", status: "coming", goal: 30000, coordinate: { lat: 12.0022, lng: 8.592 }, x: 54, y: 52 },
+        { id: "sch-lagos", date: "2026-02-10", name: "Lagos Anglican Nursery & Primary", content: "Exercise books, pens, water bottles, footballs", status: "ongoing", goal: 25000, coordinate: { lat: 6.5244, lng: 3.3792 }, x: 178, y: 424 },
+        { id: "sch-ikeja", date: "2025-12-22", name: "Ikeja Community Junior Grammar School", content: "Story books, geometry sets, school bags", status: "achieved", goal: 20000, coordinate: { lat: 6.6018, lng: 3.3515 }, x: 124, y: 596 },
+        { id: "sch-nairobi", date: "2025-10-04", name: "Nairobi Riverside Primary School", content: "Reading corner supplies, exercise books, chalk", status: "achieved", goal: 18000, coordinate: { lat: -1.2921, lng: 36.8219 }, x: 326, y: 136 },
+        { id: "sch-accra", date: "2025-08-17", name: "Accra Hills Basic School", content: "Whiteboards, markers, pencils, erasers", status: "achieved", goal: 15000, coordinate: { lat: 5.6037, lng: -0.187 }, x: 78, y: 568 }
+      ]
+    };
+
+    function formatCoins(value) {
+      return value.toLocaleString();
+    }
+
+    function renderSchools() {
+      $("#schools-list").innerHTML = [...state.schools]
+        .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+        .map((school) => `
+          <article class="record-card">
+            <div class="record-time">
+              <time datetime="${school.date}">${school.date}</time>
+              <span class="record-status ${school.status}">${school.status === "coming" ? "Coming soon" : school.status === "ongoing" ? "Ongoing" : "Achieved"}</span>
+            </div>
+            <strong class="record-name">${school.name}</strong>
+            <span class="record-detail">${school.content}</span>
+            <span class="record-goal">Goal: ${formatCoins(school.goal)} coins</span>
+          </article>
+        `).join("");
+    }
+
+    function renderHistory() {
+      $("#history-list").innerHTML = [...state.donations]
+        .sort((a, b) => Date.parse(b.time.replace(" ", "T")) - Date.parse(a.time.replace(" ", "T")))
+        .map((donation) => `
+          <article class="record-card">
+            <div class="record-time">
+              <strong class="record-name history-name">Charitable Donation</strong>
+              <span class="record-coins">${formatCoins(donation.coins)} Coins</span>
+            </div>
+            <time class="record-detail" datetime="${donation.time.replace(" ", "T")}">${donation.time}</time>
+          </article>
+        `).join("");
+    }
+
+    function showScreen(id) {
+      $("#main-scroll").hidden = id !== "main";
+      $("#history-screen").hidden = id !== "history";
+      $("#schools-screen").hidden = id !== "schools";
+      $("#map-screen").hidden = id !== "map";
+      if (id === "main") {
+        $("#main-scroll").scrollTop = 0;
+      } else {
+        $("#" + id + "-screen .subscreen-scroll").scrollTop = 0;
+        $("#" + id + "-screen .sub-back").focus();
+      }
+    }
+
+    function setActivityOpen(open) {
+      state.activityOpen = open;
+      $("#console-open").setAttribute("aria-pressed", String(open));
+      $("#console-closed").setAttribute("aria-pressed", String(!open));
+      const donateSection = $("#donate-title").closest(".section");
+      donateSection.hidden = !open;
+      if (!open) {
+        $("#confirm-veil").hidden = true;
+        $("#result-veil").hidden = true;
+      }
+    }
+
+    function renderMapMarkers(selectedId = null) {
+      const sorted = [...state.schools].sort((a, b) => a.y - b.y);
+      $("#map-markers").innerHTML = sorted.map((school) => `
+        <button class="map-marker ${school.id === selectedId ? "active" : ""}" type="button" data-map-school="${school.id}" aria-label="${school.name}">${school.id === selectedId ? "♥" : "📍"}</button>
+      `).join("");
+      [...document.querySelectorAll("[data-map-school]")].forEach((marker) => {
+        const school = state.schools.find((item) => item.id === marker.dataset.mapSchool);
+        marker.style.setProperty("--x", `${school.x}px`);
+        marker.style.setProperty("--y", `${school.y}px`);
+      });
+    }
+
+    function openSchoolMarker(schoolId) {
+      const school = state.schools.find((item) => item.id === schoolId);
+      if (!school) return;
+      renderMapMarkers(schoolId);
+      const label = school.status === "coming" ? "Coming soon" : school.status === "ongoing" ? "Ongoing" : "Achieved";
+      const containerWidth = document.querySelector(".map-screen-body").clientWidth;
+      const popupWidth = Math.min(280, containerWidth - 28);
+      const rawLeft = school.x;
+      const left = Math.max(popupWidth / 2 + 14, Math.min(rawLeft, containerWidth - popupWidth / 2 - 14));
+      const top = Math.max(180, school.y);
+      $("#school-popup").innerHTML = `
+        <article class="record-card">
+          <div class="record-time">
+            <time datetime="${school.date}">${school.date}</time>
+            <span class="record-status ${school.status}">${label}</span>
+          </div>
+          <strong class="record-name">${school.name}</strong>
+          <span class="record-detail">${school.content}</span>
+          <span class="record-goal">Goal: ${formatCoins(school.goal)} coins</span>
+        </article>
+      `;
+      $("#school-popup").style.setProperty("--x", `${left}px`);
+      $("#school-popup").style.setProperty("--y", `${top}px`);
+      $("#school-popup").hidden = false;
+    }
+
+    function showFailure(copy) {
+      $("#result-modal").classList.add("failure");
+      $("#result-mark").textContent = "!";
+      $("#result-mark").style.background = "#feecec";
+      $("#result-mark").style.color = "#c11f1f";
+      $("#result-title").textContent = "Donation failed";
+      $("#result-copy").textContent = copy;
+      $("#result-veil").hidden = false;
+      $("#result-close").focus();
+    }
+
+    function showSuccess() {
+      $("#result-modal").classList.remove("failure");
+      $("#result-mark").textContent = "♥";
+      $("#result-mark").style.background = "#eafafa";
+      $("#result-mark").style.color = "#008a8a";
+      $("#result-title").textContent = "Donation successful";
+      $("#result-copy").textContent = `Thank you for joining this donation. Tbay will donate ₦${formatCoins(state.amount)} on your behalf and keep you updated on its impact.`;
+      $("#result-veil").hidden = false;
+      $("#result-close").focus();
+    }
+
+    function renderAfterDonation() {
+      state.available -= state.amount;
+      state.given += state.amount;
+      state.campaignCoins = Math.min(state.goal, state.campaignCoins + state.amount);
+      state.donations.push({
+        time: new Date().toISOString().slice(0, 16).replace("T", " "),
+        coins: state.amount
+      });
+      renderHistory();
+      $("#impact-coins").textContent = `${state.given.toLocaleString()} coins given`;
+      $("#impact-detail").textContent = `Tbay donated ₦${state.given.toLocaleString()} in your name · tap for history`;
+      $("#donate-open").textContent = "Donate coins";
+      const percentage = Math.round((state.campaignCoins / state.goal) * 100);
+      document.querySelector(".fill").style.width = `${percentage}%`;
+      $("#campaign-coins").textContent = `${state.campaignCoins.toLocaleString()} coins`;
+      $("#progress").setAttribute("aria-valuenow", String(state.campaignCoins));
+      $("#progress-percent").textContent = `${percentage}% funded`;
+    }
+
+    document.querySelectorAll("[data-amount]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("[data-amount]").forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === chip));
+        });
+        state.selectedEntry = chip.dataset.amount;
+        $("#donate-open").textContent = `Donate ${chip.dataset.amount === "all" ? formatCoins(state.available) : chip.dataset.amount} coins`;
+      });
+    });
+    $("#donate-open").addEventListener("click", () => {
+      const requested = state.selectedEntry === "all" ? state.available : Number(state.selectedEntry);
+      if (requested === 0) {
+        showFailure("You have no Coins available to donate. Earn Coins from trades or check-ins, then try again.");
+        return;
+      }
+      state.amount = requested;
+      $("#confirm-amount").textContent = `${formatCoins(state.amount)} coins`;
+      $("#confirm-veil").hidden = false;
+      $("#confirm-yes").focus();
+    });
+    $("#confirm-cancel").addEventListener("click", () => {
+      $("#confirm-veil").hidden = true;
+      $("#donate-open").focus();
+    });
+    $("#confirm-yes").addEventListener("click", () => {
+      $("#confirm-veil").hidden = true;
+      if (state.available < state.amount) {
+        showFailure("Not enough Coins in your account. Please adjust the donation amount and try again.");
+        return;
+      }
+      showSuccess();
+      renderAfterDonation();
+    });
+    $("#result-close").addEventListener("click", () => {
+      $("#result-veil").hidden = true;
+      $("#donate-open").focus();
+    });
+    $("#impact-card").addEventListener("click", () => showScreen("history"));
+    $("#schools-link").addEventListener("click", () => showScreen("schools"));
+    $("#footprint").addEventListener("click", () => {
+      $("#school-popup").hidden = true;
+      renderMapMarkers();
+      showScreen("map");
+    });
+    $("#map-markers").addEventListener("click", (event) => {
+      const marker = event.target.closest("[data-map-school]");
+      if (marker) openSchoolMarker(marker.dataset.mapSchool);
+    });
+    $("#console-open").addEventListener("click", () => setActivityOpen(true));
+    $("#console-closed").addEventListener("click", () => setActivityOpen(false));
+    document.querySelectorAll("[data-back-to]").forEach((button) => {
+      button.addEventListener("click", () => showScreen(button.dataset.backTo));
+    });
+    renderHistory();
+    renderSchools();
+    $("#back").addEventListener("click", () => {});
+    $("#video").addEventListener("click", () => {});
+    $("#rules").addEventListener("click", () => {});
+    $("#share-top").addEventListener("click", () => {});
+    $("#share-bottom").addEventListener("click", () => {});
+  </script>
+</body>
+</html>

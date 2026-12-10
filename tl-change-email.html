@@ -133,6 +133,25 @@
   .code-row { display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:8px; }
   .method-content { margin-bottom:16px; }
   .method-content .description { margin:0 0 9px; font-size:13px; }
+  .lost-email-link { min-height:44px; padding:0; border:0; background:transparent; color:var(--brand); font-size:13px; font-weight:650; text-decoration:underline; text-underline-offset:3px; }
+  .recovery-help { background:#f3f7f5; }
+  .recovery-help .form-body { padding:12px 18px 8px; }
+  .recovery-help h2 { margin:4px 0 8px; font-size:24px; line-height:1.25; }
+  .recovery-help h3 { margin:18px 0 10px; font-size:16px; }
+  .recovery-help .form-intro { margin-bottom:0; color:var(--muted); }
+  .recovery-steps { list-style:none; counter-reset:recovery; display:grid; gap:16px; margin:0; padding:16px; border:1px solid var(--line); border-radius:14px; background:var(--paper); }
+  .recovery-steps li { counter-increment:recovery; display:grid; grid-template-columns:26px minmax(0,1fr); gap:10px; }
+  .recovery-steps li::before { content:counter(recovery); display:grid; place-items:center; width:26px; height:26px; border-radius:50%; color:#fff; background:var(--brand); font-size:12px; font-weight:700; }
+  .recovery-steps strong { display:block; margin:1px 0 3px; }
+  .recovery-steps p { color:var(--muted); font-size:13px; line-height:1.45; }
+  .recovery-dialog { padding:22px 20px 14px; border-radius:20px; }
+  .recovery-dialog .dialog-title { display:block; min-height:0; padding:0; margin:12px 0; font-size:20px; }
+  .recovery-shield { display:grid; place-items:center; width:48px; height:48px; margin:0 auto; border-radius:50%; color:var(--brand); background:var(--mint); }
+  .recovery-shield svg { width:23px; height:23px; }
+  .recovery-summary { display:grid; gap:8px; margin:0 0 12px; padding:12px 14px; border-radius:10px; background:#f0f5f3; }
+  .recovery-summary dt { color:var(--muted); font-size:13px; }
+  .recovery-summary dd { margin:2px 0 0; font-weight:700; overflow-wrap:anywhere; }
+  .recovery-cancel { width:100%; min-height:44px; margin-top:4px; border:0; background:transparent; color:var(--brand); font-weight:650; }
   .toast {
     position:absolute; z-index:3; top:50%; left:50%; transform:translate(-50%,-50%);
     width:max-content; max-width:calc(100% - 56px); padding:12px 16px; border-radius:10px;
@@ -145,6 +164,7 @@
   .login .description { margin-bottom:24px; }
   .login .field { margin-bottom:16px; }
   .login .primary { margin-top:8px; }
+  .login-hold { margin:0 0 16px; padding:12px; border-radius:8px; background:var(--mint); color:var(--brand); font-size:13px; line-height:1.5; }
   .review { background:#fff; padding:16px; border:1px solid #d7e0de; border-radius:14px; color:var(--ink); }
   .review summary { cursor:pointer; font-size:15px; font-weight:700; }
   .review p { margin:12px 0; color:var(--muted); font-size:12px; line-height:1.6; }
@@ -154,6 +174,7 @@
   .review input { accent-color:var(--brand); }
   .review dl { display:grid; grid-template-columns:1fr auto; gap:6px 10px; margin:14px 0; font-size:12px; }
   .review dd { margin:0; font-variant-numeric:tabular-nums; }
+  .review #advanceHold { margin-bottom:8px; }
   @media (max-width:720px) {
     .layout { grid-template-columns:minmax(0,375px); gap:14px; padding:12px 0; }
     .phone { height:calc(100dvh - 24px); }
@@ -259,13 +280,36 @@
         </form>
       </section>
 
+      <section id="lostEmailHelp" class="screen recovery-help" hidden aria-labelledby="lostEmailHelpTitle">
+        <header class="nav">
+          <button class="back" id="backFromLostEmailHelp" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
+          <h1>Help</h1>
+        </header>
+        <div class="form-body">
+          <h2 id="lostEmailHelpTitle" tabindex="-1">Can't access your email?</h2>
+          <p class="form-intro">You can still change your email address. Here's what happens before you can sign in again.</p>
+          <h3>How it works</h3>
+          <ol class="recovery-steps">
+            <li><div><strong>Enter your new email address</strong><p>Choose the address you want to use for your TroveLoop account.</p></div></li>
+            <li><div><strong>Verify it's you</strong><p>Verify your new email with the 6-digit code we sent, then enter your transaction PIN.</p></div></li>
+            <li><div><strong>Confirm the change</strong><p>You'll be signed out and won't be able to log in for 24 hours. We'll notify your old email and include an option to freeze your account.</p></div></li>
+            <li><div><strong>Sign in with your new email</strong><p>After 24 hours, you can sign in with your new address as long as your account isn't frozen.</p></div></li>
+          </ol>
+        </div>
+        <div class="action-dock"><button id="continueLostEmail" class="primary" type="button">Continue changing my email</button></div>
+      </section>
+
       <section id="signIn" class="screen login" hidden aria-labelledby="signInTitle">
         <div class="login-brand">TroveLoop</div>
         <h1 id="signInTitle" tabindex="-1">Welcome Back!</h1>
         <p class="description center">Log in to unlock your exclusive rates and special offers.</p>
-        <div class="field"><label class="field-label" for="loginEmail">Email address</label><input id="loginEmail" class="input" type="email" autocomplete="off" spellcheck="false"></div>
-        <div class="field"><label class="field-label" for="loginPassword">Password</label><input id="loginPassword" class="input" type="password" placeholder="Enter your password" autocomplete="off"></div>
-        <button class="primary" type="button" disabled>Sign In</button>
+        <p id="loginHoldNotice" class="login-hold" role="status" hidden>For your security, your account is frozen for 24 hours. You can sign in with your new email after the freeze ends.</p>
+        <form id="loginForm" novalidate>
+          <div class="field"><label class="field-label" for="loginEmail">Email address</label><input id="loginEmail" class="input" type="email" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label class="field-label" for="loginPassword">Password</label><input id="loginPassword" class="input" type="password" placeholder="Enter your password" autocomplete="off"></div>
+          <p id="loginError" class="error" role="alert"></p>
+          <button id="loginSubmit" class="primary" type="submit" disabled>Sign In</button>
+        </form>
       </section>
       <div class="system-bar" aria-hidden="true"></div>
     </div>
@@ -316,6 +360,7 @@
               <input id="emailCode" class="input" type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Current email verification code" aria-describedby="factorError" placeholder="Enter 6-digit code">
               <button id="sendCurrent" class="secondary" type="button">Get Code</button>
             </div>
+            <button id="lostEmailEntry" class="lost-email-link" type="button">Can't access this email?</button>
             <p id="mfaUnavailable" class="description" style="margin:8px 0 0" hidden>MFA is available after you bind an authenticator.</p>
           </div>
           <div id="mfaFactor" class="method-content" hidden>
@@ -325,6 +370,17 @@
           <p id="factorError" class="error" role="alert" style="margin:0 0 10px"></p>
           <button id="confirmChange" class="primary" type="submit" disabled>Confirm email change</button>
         </form>
+      </section>
+      <section id="lostEmailDialog" class="dialog recovery-dialog" role="dialog" aria-modal="true" aria-labelledby="lostEmailTitle" aria-describedby="lostEmailDescription" hidden>
+        <div class="recovery-shield" aria-hidden="true"><svg class="icon"><use href="#icon-shield"/></svg></div>
+        <h2 id="lostEmailTitle" class="dialog-title" tabindex="-1">Change email and secure your account?</h2>
+        <p id="lostEmailDescription" class="description center">For your security, you'll be signed out and won't be able to log in for 24 hours. We'll notify your old email about this change.</p>
+        <dl class="recovery-summary">
+          <div><dt>New email</dt><dd id="recoveryNewEmail"></dd></div>
+          <div><dt>Earliest sign-in</dt><dd><time id="recoverySignInTime"></time></dd></div>
+        </dl>
+        <button id="confirmLostEmail" class="primary" type="button">Confirm change</button>
+        <button class="recovery-cancel" type="button" data-close>Cancel</button>
       </section>
     </div>
     <div id="toast" class="toast" role="status" hidden></div>
@@ -349,7 +405,9 @@
       <dt>交易 PIN</dt><dd><code>123456</code></dd>
       <dt>当前邮箱验证码</dt><dd><code>654321</code></dd>
       <dt>MFA 验证码</dt><dd><code>987654</code></dd>
+      <dt id="demoPasswordLabel" hidden>演示登录密码</dt><dd id="demoPasswordValue" hidden><code>DemoPass123</code></dd>
     </dl>
+    <button id="advanceHold" class="secondary" type="button" hidden>模拟 24 小时后</button>
     <button id="reset" class="secondary" type="button">重置原型</button>
   </details>
 </div>
@@ -370,8 +428,14 @@
   const confirmOtp = get('confirmOtp');
   const confirmPin = get('confirmPin');
   const confirmChange = get('confirmChange');
+  const lostEmailEntry = get('lostEmailEntry');
+  const loginEmail = get('loginEmail');
+  const loginPassword = get('loginPassword');
+  const loginSubmit = get('loginSubmit');
+  const recoveryHoldMs = 24 * 60 * 60 * 1000;
+  const demoLoginPassword = get('demoPasswordValue').textContent.trim();
   const scenarioInputs = [...document.querySelectorAll('.review input')];
-  const screens = ['mine', 'changePage', 'signIn'];
+  const screens = ['mine', 'changePage', 'lostEmailHelp', 'signIn'];
   let dialog = null;
   let returnFocus = null;
   let activeEmail = demo.current;
@@ -380,6 +444,7 @@
   let currentChallenge = null;
   let verifiedEmail = null;
   let pinVerified = false;
+  let loginUnlockAt = null;
   let factor = 'email';
   let activeSuggestion = -1;
   let toastTimer;
@@ -387,6 +452,8 @@
   const pinSet = () => document.querySelector('input[name="pinScenario"]:checked').value === 'set';
   const mfaBound = () => document.querySelector('input[name="mfaScenario"]:checked').value === 'bound';
   const targetEmail = () => emailInput.value.trim().toLowerCase();
+  const canChangeVerifiedEmail = () => signedIn && pinSet() && pinVerified && verifiedEmail && verifiedEmail === targetEmail();
+  const eligibleForLostEmail = () => canChangeVerifiedEmail() && factor === 'email';
   const validEmail = (value) => /^[a-z0-9.!#$%&'*+/=?^_{}|~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(value)
     && value.length <= 254 && value.split('@')[0].length <= 64;
   const maskEmail = (value) => {
@@ -566,6 +633,12 @@
 
   function closeDialog() {
     if (!dialog) return;
+    if (dialog.id === 'lostEmailDialog') {
+      hideDialog(false);
+      showScreen('lostEmailHelp');
+      get('continueLostEmail').focus({ preventScroll: true });
+      return;
+    }
     if (dialog.id === 'securityDialog') {
       invalidateAttempt();
     } else {
@@ -676,15 +749,29 @@
     showFactor();
   }
 
-  function completeChange() {
+  function updateDemoSignIn() {
+    const recovering = loginUnlockAt !== null && !signedIn;
+    const frozen = recovering && Date.now() < loginUnlockAt;
+    get('loginHoldNotice').hidden = !frozen;
+    get('advanceHold').hidden = !frozen;
+    get('demoPasswordLabel').hidden = !recovering || frozen;
+    get('demoPasswordValue').hidden = !recovering || frozen;
+    loginPassword.disabled = frozen;
+    loginSubmit.disabled = !recovering || frozen || !loginEmail.value || !loginPassword.value;
+  }
+
+  function completeChange(holdMs = 0) {
     activeEmail = verifiedEmail;
     signedIn = false;
+    loginUnlockAt = holdMs ? Date.now() + holdMs : null;
     hideDialog(false);
     invalidateAttempt();
     emailInput.value = '';
     sendNew.disabled = true;
-    get('loginEmail').value = activeEmail;
-    get('loginPassword').value = '';
+    loginEmail.value = activeEmail;
+    loginPassword.value = '';
+    get('loginError').textContent = '';
+    updateDemoSignIn();
     showScreen('signIn');
     get('signInTitle').focus();
     toast('Email changed successfully. You have been signed out.');
@@ -788,6 +875,33 @@
   });
   get('emailMethod').addEventListener('click', () => { if (factor !== 'email') setFactor('email', true); });
   get('mfaMethod').addEventListener('click', () => { if (mfaBound() && factor !== 'mfa') setFactor('mfa', true); });
+  lostEmailEntry.addEventListener('click', () => {
+    if (dialog?.id !== 'securityDialog' || !eligibleForLostEmail()) return;
+    hideDialog(false);
+    showScreen('lostEmailHelp');
+    get('lostEmailHelpTitle').focus({ preventScroll: true });
+  });
+  get('backFromLostEmailHelp').addEventListener('click', () => {
+    showScreen('changePage');
+    if (!eligibleForLostEmail()) return;
+    get('sendNew').focus({ preventScroll: true });
+    openDialog('securityDialog', lostEmailEntry, true);
+    refreshSendButtons();
+  });
+  get('continueLostEmail').addEventListener('click', () => {
+    if (dialog || get('lostEmailHelp').hidden || !eligibleForLostEmail()) return;
+    const signInTime = new Date(Date.now() + recoveryHoldMs);
+    get('recoveryNewEmail').textContent = verifiedEmail;
+    const time = get('recoverySignInTime');
+    time.dateTime = signInTime.toISOString();
+    time.textContent = new Intl.DateTimeFormat('en', { dateStyle:'medium', timeStyle:'short' }).format(signInTime);
+    showScreen('changePage');
+    openDialog('lostEmailDialog', get('lostEmailTitle'));
+  });
+  get('confirmLostEmail').addEventListener('click', () => {
+    if (dialog?.id !== 'lostEmailDialog' || !eligibleForLostEmail()) return;
+    completeChange(recoveryHoldMs);
+  });
   get('sendCurrent').addEventListener('click', () => {
     if (dialog?.id !== 'securityDialog' || !pinVerified || remaining(currentChallenge)) return;
     currentChallenge = issueChallenge(activeEmail);
@@ -803,7 +917,7 @@
   });
   get('factorForm').addEventListener('submit', (event) => {
     event.preventDefault();
-    if (dialog?.id !== 'securityDialog' || !signedIn || !pinSet() || !pinVerified || verifiedEmail !== targetEmail() || confirmChange.disabled) return;
+    if (dialog?.id !== 'securityDialog' || !canChangeVerifiedEmail() || confirmChange.disabled) return;
     const useEmail = factor === 'email';
     const emailExpired = useEmail && Date.now() >= currentChallenge.expiresAt;
     const valid = useEmail ? factorCode() === demo.emailCode : mfaBound() && factorCode() === demo.mfa;
@@ -825,6 +939,32 @@
     confirmChange.disabled = true;
   });
 
+  get('loginForm').addEventListener('input', () => {
+    get('loginError').textContent = '';
+    updateDemoSignIn();
+  });
+  get('loginForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (signedIn || loginUnlockAt === null || Date.now() < loginUnlockAt || loginSubmit.disabled) return;
+    if (loginEmail.value.trim().toLowerCase() !== activeEmail || loginPassword.value !== demoLoginPassword) {
+      get('loginError').textContent = 'Incorrect email or password.';
+      return;
+    }
+    loginPassword.value = '';
+    loginUnlockAt = null;
+    signedIn = true;
+    updateDemoSignIn();
+    get('profileEmail').textContent = activeEmail;
+    showScreen('mine');
+    get('changeEntry').focus({ preventScroll: true });
+  });
+  get('advanceHold').addEventListener('click', () => {
+    if (signedIn || loginUnlockAt === null) return;
+    loginUnlockAt = Date.now();
+    updateDemoSignIn();
+    loginPassword.focus({ preventScroll: true });
+  });
+
   overlay.addEventListener('click', (event) => {
     if (event.target.closest('[data-close]')) closeDialog();
   });
@@ -837,7 +977,7 @@
     if (event.key !== 'Tab' || !dialog.contains(document.activeElement)) return;
     const targets = [...dialog.querySelectorAll('button:not(:disabled), input:not(:disabled)')].filter((element) => element.getClientRects().length);
     const boundary = event.shiftKey ? targets[0] : targets.at(-1);
-    if (document.activeElement === boundary) {
+    if (!targets.includes(document.activeElement) || document.activeElement === boundary) {
       event.preventDefault();
       (event.shiftKey ? targets.at(-1) : targets[0]).focus();
     }
@@ -850,11 +990,14 @@
     toast('');
     activeEmail = demo.current;
     signedIn = true;
+    loginUnlockAt = null;
     get('profileEmail').textContent = activeEmail;
     get('pinCaption').textContent = pinSet() ? 'change PIN' : 'set PIN';
     emailInput.value = '';
-    get('loginEmail').value = '';
-    get('loginPassword').value = '';
+    loginEmail.value = '';
+    loginPassword.value = '';
+    get('loginError').textContent = '';
+    updateDemoSignIn();
     setEmailError();
     sendNew.disabled = true;
     showScreen('mine');
@@ -862,7 +1005,10 @@
 
   scenarioInputs.forEach((input) => input.addEventListener('change', resetPrototype));
   get('reset').addEventListener('click', resetPrototype);
-  setInterval(refreshSendButtons, 250);
+  setInterval(() => {
+    refreshSendButtons();
+    if (!get('loginHoldNotice').hidden && Date.now() >= loginUnlockAt) updateDemoSignIn();
+  }, 250);
 })();
 </script>
 </body>

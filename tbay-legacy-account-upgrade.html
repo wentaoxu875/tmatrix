@@ -42,13 +42,6 @@
 .upgrade-progress progress::-webkit-progress-value { background:var(--tbay-primary-action); border-radius:99px; }
 .upgrade-progress progress::-moz-progress-bar { background:var(--tbay-primary-action); border-radius:99px; }
 .progress-hint { color:var(--tbay-text-secondary); font-size:12px; margin-top:10px; line-height:1.5; }
-.modal.upgrade-success-modal { max-width:345px; text-align:center; padding:25px 18px 19px; }
-.upgrade-success-modal .success-art { width:91px; height:91px; object-fit:contain; display:block; margin:0 auto 9px; }
-.upgrade-success-modal h2#modal-title { padding:0; margin:0 0 9px; font-size:23px; }
-.upgrade-success-modal .success-copy { color:var(--tbay-text-secondary); font-size:14px; line-height:1.62; max-width:255px; margin:auto; }
-
-
-
 .app.account-app { height:852px; }
 .account-content { flex:1; min-height:0; overflow:auto; scrollbar-width:none; overscroll-behavior:contain; }
 .migration-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-top:1px solid #edf0f1; padding:5px 0 calc(5px + env(safe-area-inset-bottom)); background:white; }
@@ -138,16 +131,73 @@
 .upgrade-dots span { width:6px; height:6px; border-radius:99px; background:#d1e9e9; }
 .upgrade-dots .current { width:17px; background:#00b3b6; }
 .upgrade-progress { margin-top:26px; }
-.upgrade-success-modal .success-next { margin-top:19px; min-height:48px; }
-.guide-count { color:#00797f; font-weight:750; font-size:12px; line-height:1.4; }
-.upgrade-success-modal .guide-count { margin:0 0 7px; }
+
+.modal-layer.upgrade-guide-layer { background:#0a252968; }
 .modal-layer.guide-layer { background:transparent; overflow:hidden; }
-.guide-spotlight { position:absolute; z-index:0; pointer-events:none; border-radius:var(--spotlight-radius,10px); border:2px solid #53e5df; box-shadow:0 0 0 200vmax #011314a3; }
-.modal.guide-card { z-index:1; position:absolute; width:calc(100% - 32px); max-width:360px; padding:16px 17px; border-radius:12px; box-shadow:0 8px 25px #01131435; overflow:auto; }
-.guide-card .guide-count { margin-bottom:6px; }
-.guide-card h2#modal-title { margin:0 0 6px; padding:0; font-size:20px; line-height:1.22; }
-.guide-card .guide-copy { color:var(--tbay-text-secondary); margin:0; font-size:14px; line-height:1.45; }
-.guide-card .primary { display:block; width:auto; min-width:100px; min-height:42px; height:42px; margin:13px 0 0 auto; padding:0 17px; font-size:14px; }
+.guide-spotlight {
+  position:absolute; z-index:0; pointer-events:none;
+  border:2px solid #b5e7df; border-radius:12px;
+  box-shadow:0 0 0 200vmax #0a25297a;
+}
+.modal.upgrade-guide-modal {
+  width:min(100%, 349px); max-width:none; padding:20px;
+  border:1px solid #e6edeb; border-radius:20px; text-align:left;
+  box-shadow:0 16px 42px #0c35333d;
+  animation:guide-appear .24s cubic-bezier(.18,.7,.3,1) both;
+}
+.modal.guide-card { z-index:1; position:absolute; width:min(349px, calc(100% - 32px)); }
+.guide-step {
+  display:flex; justify-content:space-between; align-items:center;
+  gap:12px; margin-bottom:16px;
+}
+.guide-count {
+  color:#486365; font-size:12px; font-weight:700; line-height:1.4;
+  font-variant-numeric:tabular-nums;
+}
+.guide-segments { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; width:78px; }
+.guide-segments span { height:4px; border-radius:99px; background:#e0ebe9; }
+.guide-segments .complete { background:#a6d8d1; }
+.guide-segments .current { background:#08777a; }
+.guide-art-panel {
+  display:grid; place-items:center; min-height:112px;
+  background:#edf8f5; border:1px solid #e6f2ef; border-radius:12px;
+  margin-bottom:16px;
+}
+.guide-art-panel img { display:block; width:86px; height:86px; object-fit:contain; }
+.guide-title {
+  display:flex; align-items:center; gap:11px; margin-bottom:7px;
+}
+.guide-symbol {
+  flex:none; display:grid; place-items:center; width:36px; height:36px;
+  border-radius:10px; background:#e8f5f2; color:#08777a;
+}
+.guide-symbol svg { width:19px; height:19px; }
+.upgrade-guide-modal h2#modal-title {
+  padding:0; margin:0; text-align:left; color:var(--tbay-text-primary);
+  font-size:clamp(21px, 5vw, 24px); font-weight:750; line-height:1.23; letter-spacing:-.025em;
+}
+.upgrade-guide-modal .guide-copy {
+  margin:0; color:#445b63; font-size:14px; line-height:1.55; text-wrap:pretty;
+}
+.upgrade-guide-modal .guide-next {
+  display:grid; grid-template-columns:18px 1fr 18px; align-items:center; gap:8px;
+  width:100%; height:48px; margin-top:17px; padding:0 14px;
+  background:#08777a; color:#fff; border-radius:10px; font-size:15px;
+  transition:background-color .16s ease, transform .16s ease;
+}
+.guide-next span { grid-column:2; }
+.guide-next svg { width:17px; height:17px; }
+.guide-next:hover { background:#06676a; }
+.guide-next:active { transform:scale(.985); }
+.guide-next:focus-visible { outline-offset:3px; }
+@keyframes guide-appear {
+  from { opacity:0; transform:translateY(5px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .modal.upgrade-guide-modal { animation:none; }
+  .guide-next { transition:none; }
+}
 @media(max-width:380px) {
   .upgrade-body { padding-top:28px; }
   .upgrade-slide h2 { font-size:22px; }
@@ -360,13 +410,14 @@ function startMigration(email) {
 }
 
 function showUpgradeSuccess() {
-  openModal('upgrade-success', `
-    <img class="success-art" src="${migrationAssets.success}" alt="">
-    <p class="guide-count">Step 1 of 3</p>
-    <h2 id="modal-title">Upgrade Successful</h2>
-    <p class="success-copy">Your Tbay account is ready. Next, find your balance and past orders.</p>
-    <button class="primary success-next" type="button" data-action="upgrade-guide-wallet" data-autofocus>Next</button>`);
-  $('#modal').classList.add('upgrade-success-modal');
+  openModal('upgrade-success', renderUpgradeGuide({
+    step:1,
+    title:'Upgrade Successful',
+    copy:'Your account is ready. Let’s find your balance and past orders.',
+    button:'Next',
+    action:'upgrade-guide-wallet',
+    art:`<div class="guide-art-panel"><img src="${migrationAssets.success}" alt=""></div>`,
+  }));
 }
 
 const upgradeGuide = {
@@ -375,7 +426,8 @@ const upgradeGuide = {
     target:'.wallet-balance-value',
     step:2,
     title:'Wallet Balance',
-    copy:'Your transferred balance is included in Available Balance. Use the Wallet tab to check it anytime.',
+    symbol:'wallet',
+    copy:'Your transferred balance is under Available Balance. Tap Wallet to check it anytime.',
     button:'Next',
     action:'upgrade-guide-orders',
   },
@@ -384,19 +436,35 @@ const upgradeGuide = {
     target:'.profile-link[data-go="history"]',
     step:3,
     title:'Historical Orders',
-    copy:'Find past gift card and withdrawal orders here. You can continue handling orders that are still open.',
+    symbol:'order',
+    copy:'Find past gift card and withdrawal orders in Profile. You can still manage open orders here.',
     button:'Done',
     action:'upgrade-guide-done',
   },
 };
 
+function renderUpgradeGuide({step, title, copy, button, action, symbol, art = ''}) {
+  const segments = [1, 2, 3].map(position => {
+    const status = position === step ? 'current' : position < step ? 'complete' : '';
+    return `<span class="${status}"></span>`;
+  }).join('');
+  const titleIcon = symbol ? `<span class="guide-symbol">${icon(symbol)}</span>` : '';
+  return `<div class="guide-step">
+      <p class="guide-count">Step ${step} of 3</p>
+      <div class="guide-segments" aria-hidden="true">${segments}</div>
+    </div>
+    ${art}
+    <div class="guide-title">${titleIcon}<h2 id="modal-title">${title}</h2></div>
+    <p class="guide-copy" id="guide-copy">${copy}</p>
+    <button type="button" class="primary guide-next" data-action="${action}" data-autofocus>
+      <span>${button}</span>${icon(step === 3 ? 'check' : 'chevron')}
+    </button>`;
+}
+
 function showUpgradeGuide(action) {
   const step = upgradeGuide[action];
   go(step.page, true);
-  openModal(action, `<p class="guide-count">Step ${step.step} of 3</p>
-    <h2 id="modal-title">${step.title}</h2>
-    <p class="guide-copy" id="guide-copy">${step.copy}</p>
-    <button type="button" class="primary" data-action="${step.action}" data-autofocus>${step.button}</button>`);
+  openModal(action, renderUpgradeGuide(step));
 }
 
 function positionUpgradeGuide() {
@@ -407,7 +475,7 @@ function positionUpgradeGuide() {
   const target = $(step.target).getBoundingClientRect();
   const spotlight = $('#guide-spotlight');
   const dialog = $('#modal');
-  const pad = 5;
+  const pad = 7;
   const gap = 13;
   const margin = 12;
 
@@ -675,13 +743,13 @@ function openModal(type, html, sheet = false) {
 
   focusBeforeModal = modalType ? focusBeforeModal : document.activeElement;
   modalType = type;
-  dialog.className = 'modal' + (sheet ? ' sheet' : '') + (type === 'provider' ? ' provider-modal' : '') + (isSpotlight ? ' guide-card' : '');
+  dialog.className = 'modal' + (sheet ? ' sheet' : '') + (type === 'provider' ? ' provider-modal' : '') + (isUpgrade ? ' upgrade-guide-modal' : '') + (isSpotlight ? ' guide-card' : '');
   dialog.removeAttribute('style');
   dialog.setAttribute('aria-modal', String(isUpgrade || innerWidth <= 720));
   dialog.removeAttribute('aria-describedby');
-  if (isSpotlight) dialog.setAttribute('aria-describedby', 'guide-copy');
+  if (isUpgrade) dialog.setAttribute('aria-describedby', 'guide-copy');
   dialog.innerHTML = html;
-  layer.className = 'modal-layer' + (sheet ? ' sheet-layer' : '') + (isSpotlight ? ' guide-layer' : '');
+  layer.className = 'modal-layer' + (sheet ? ' sheet-layer' : '') + (isUpgrade ? ' upgrade-guide-layer' : '') + (isSpotlight ? ' guide-layer' : '');
   $('#guide-spotlight').hidden = !isSpotlight;
   layer.hidden = false;
   $('.device').inert = true;

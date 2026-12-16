@@ -350,8 +350,8 @@
           <label for="filter-status" data-i18n="状态">状态</label>
           <select class="control" id="filter-status" name="status">
             <option value="" data-i18n="全部">全部</option>
-            <option value="enabled" data-i18n="已启用">已启用</option>
-            <option value="disabled" data-i18n="已停用">已停用</option>
+            <option value="enabled">开启</option>
+            <option value="disabled">关闭</option>
           </select>
         </div>
         <button type="submit" class="btn primary" data-i18n="查询">查询</button>
@@ -521,8 +521,6 @@
     "全部": "All",
     "活动名称": "Activity Name",
     "状态": "Status",
-    "已启用": "Enabled",
-    "已停用": "Disabled",
     "查询": "Search",
     "重置": "Reset",
     "新增活动": "New Activity",
@@ -633,6 +631,10 @@
   const form = byId('activity-form');
   const fields = form.elements;
   const filterForm = byId('activity-filters');
+  const statusLabels = {
+    'zh-CN': { enabled: '开启', disabled: '关闭' },
+    en: { enabled: 'Enabled', disabled: 'Disabled' }
+  };
   const filterSite = byId('filter-site');
   const editorError = byId('editor-error');
   const statusDialog = byId('status-dialog');
@@ -663,6 +665,9 @@
 
     for (const element of document.querySelectorAll('[data-i18n]')) {
       element.textContent = translate(element.dataset.i18n);
+    }
+    for (const option of filterForm.elements.status.options) {
+      if (option.value) option.textContent = statusLabels[language][option.value];
     }
     for (const attribute of ['aria-label', 'placeholder']) {
       const key = 'data-i18n-' + attribute;
@@ -755,7 +760,7 @@
       dateCell.append(endDate);
 
       textCell(row, capText(activity), 'nowrap');
-      textCell(row, translate(isEnabled ? '已启用' : '已停用'), isEnabled ? 'on nowrap' : 'off nowrap');
+      textCell(row, statusLabels[language][isEnabled ? 'enabled' : 'disabled'], isEnabled ? 'on nowrap' : 'off nowrap');
 
       const operationCell = textCell(row, '', 'sticky');
       const actions = document.createElement('div');

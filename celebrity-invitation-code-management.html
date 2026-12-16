@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="T-matrix · 明星邀请码">T-matrix · 明星邀请码</title>
+<style>
+  :root {
+    --header: #021529;
+    --side: #001529;
+    --submenu: #000c17;
+    --selected: #00c1ba;
+    --section: #2fecff;
+    --page: #f3f5f9;
+    --primary: #3cbafb;
+    --text: rgba(0, 0, 0, .88);
+    --secondary: #666;
+    --border: #d9d9d9;
+    --line: #f0f0f0;
+    --error: #c93434;
+    --sidebar-width: 190px;
+    --header-height: 60px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+  [hidden] { display: none !important; }
+  button, input, select { font: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid #1677ff; outline-offset: 2px; }
+
+  .topbar {
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--header-height);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    background: var(--header);
+    box-shadow: 0 2px 5px #0000001a;
+  }
+  .brand {
+    width: var(--sidebar-width);
+    flex: 0 0 var(--sidebar-width);
+    display: grid;
+    place-items: center;
+  }
+  .brand img { display: block; width: 128px; height: 27px; }
+  .topnav { display: flex; height: 100%; align-items: center; }
+  .topnav span {
+    display: grid;
+    place-items: center;
+    min-width: 88px;
+    height: 55px;
+    padding: 0 16px;
+    color: #ffffffa6;
+    white-space: nowrap;
+  }
+  .topnav .active { background: var(--selected); color: white; }
+  .account-bar {
+    margin-inline-start: auto;
+    padding-inline: 18px 30px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    white-space: nowrap;
+  }
+  .language {
+    min-width: 96px;
+    min-height: 32px;
+    padding: 0 6px 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .account { display: flex; align-items: center; gap: 12px; font-weight: 600; color: white; }
+  .account img { width: 30px; height: 30px; border-radius: 50%; }
+
+  .sidebar {
+    position: fixed;
+    z-index: 4;
+    inset: var(--header-height) auto 0 0;
+    width: var(--sidebar-width);
+    overflow: auto;
+    background: var(--side);
+    scrollbar-width: thin;
+    scrollbar-color: #405261 transparent;
+  }
+  .menu-head {
+    width: 100%;
+    min-height: 55px;
+    position: relative;
+    padding: 0 29px 0 20px;
+    background: var(--side);
+    border: 0;
+    color: #ffffffa6;
+  }
+  .menu-head[aria-expanded="true"] { color: var(--section); }
+  .arrow {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg) translateY(-2px);
+  }
+  .menu-head .arrow { position: absolute; right: 22px; top: 24px; }
+  .menu-head[aria-expanded="true"] .arrow { transform: rotate(225deg); }
+  .menu-items { background: var(--submenu); }
+  .menu-item {
+    display: grid;
+    min-height: 55px;
+    place-items: center;
+    padding-right: 15px;
+    color: #ffffffa6;
+    text-decoration: none;
+  }
+  .menu-item.active { background: var(--selected); color: white; }
+
+  .workspace {
+    margin-left: var(--sidebar-width);
+    padding: calc(var(--header-height) + 10px) 20px 0;
+  }
+  .breadcrumb { margin: 0 0 10px; color: #939191; font-size: 13px; }
+  .panel {
+    min-height: calc(100dvh - 100px);
+    padding: 20px;
+    background: white;
+  }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
+  #add-activity { margin-inline-start: auto; }
+  .filters, .filter-field { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .filter-field .control { width: 124px; }
+  .filter-field input.control { width: 176px; }
+  .btn {
+    min-width: 60px;
+    height: 31px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    background: white;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--primary); color: #096a9c; }
+  .btn.primary { color: white; background: var(--primary); border-color: var(--primary); }
+  .btn.primary:hover { color: white; background: #299fdd; border-color: #299fdd; }
+  .btn.secondary { color: #1676a9; background: #3cbafb1a; border-color: var(--primary); }
+
+  .table-wrap { overflow-x: auto; border-radius: 8px 8px 0 0; }
+  table { width: 100%; min-width: 1050px; border-spacing: 0; font-size: 12px; }
+  th, td {
+    padding: 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+    line-height: 19px;
+  }
+  th { position: relative; height: 40px; background: #fafafa; font-weight: 600; white-space: nowrap; }
+  th:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: 10px 0 10px auto;
+    border-right: 1px solid #ededed;
+  }
+  td { height: 55px; background: white; }
+  tbody tr:hover td { background: #fafafa; }
+  .sticky { position: sticky; right: 0; min-width: 120px; }
+  .nowrap { white-space: nowrap; }
+  .truncate { display: block; max-width: 168px; margin: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .date-cell { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .date-cell span { display: block; color: var(--secondary); }
+  .row-actions { display: flex; justify-content: center; gap: 12px; white-space: nowrap; }
+  .row-action { padding: 0; border: 0; background: none; color: var(--text); font-weight: 600; }
+  .row-action:hover { color: #1677ff; }
+  .on { color: #278445; }
+  .off { color: #777; }
+  .empty { height: 100px; color: var(--secondary); }
+
+  dialog {
+    width: min(650px, calc(100% - 28px));
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    color: var(--text);
+    box-shadow: 0 12px 38px #0003;
+  }
+  dialog::backdrop { background: #0006; }
+  .dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dialog-head h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .close { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: white; color: #777; font-size: 21px; line-height: 1; }
+  .close:hover { background: #f5f5f5; color: var(--text); }
+  .dialog-body { display: grid; row-gap: 13px; padding: 18px 20px 20px; }
+  .field-row { display: grid; grid-template-columns: 98px minmax(0, 1fr); gap: 12px; align-items: start; }
+  html[lang="en"] .field-row { grid-template-columns: 145px minmax(0, 1fr); }
+  .field-label { padding-top: 5px; text-align: right; }
+  .required { color: var(--error); margin-inline-end: 4px; }
+  .control {
+    width: 100%;
+    height: 32px;
+    min-width: 0;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .control:hover, .control:focus { border-color: var(--primary); }
+  .control:focus { outline: 2px solid #3cbafb33; outline-offset: 0; }
+  .control[aria-invalid="true"] { border-color: #ff4d4f; }
+  .control[readonly] { background: #f7f8fa; }
+  .control::placeholder { color: #8c8c8c; }
+  .amount-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .amount-unit { color: var(--secondary); font-size: 13px; }
+  .hint { display: block; margin-top: 4px; color: var(--secondary); font-size: 12px; }
+  .date-range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+  .choice-group {
+    display: flex;
+    min-height: 32px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .choice-group label { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+  input[type="radio"] { margin: 0; accent-color: #1677ff; }
+  .cap-value { margin-top: 5px; }
+  .error-message {
+    margin: 0 0 0 110px;
+    color: var(--error);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .dialog-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--line); }
+  .confirm-dialog { max-width: 430px; }
+  .confirm-dialog p { margin: 0; overflow-wrap: anywhere; }
+  .toast {
+    position: fixed;
+    z-index: 10;
+    inset: 73px auto auto 50%;
+    margin: 0;
+    transform: translateX(-50%);
+    padding: 8px 15px;
+    border-radius: 6px;
+    background: white;
+    box-shadow: 0 3px 15px #0003;
+    white-space: nowrap;
+  }
+  .toast::before { content: "✓"; margin-right: 7px; color: #278445; font-weight: 700; }
+  .storage-error { margin: 0 0 12px; color: var(--error); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    :root { --sidebar-width: 150px; }
+    .topnav span { min-width: 0; padding-inline: 11px; }
+    .account-bar { gap: 12px; padding-inline: 12px; }
+    .workspace, .panel { padding-inline: 12px; }
+  }
+  @media (max-width: 640px) {
+    :root { --sidebar-width: 108px; }
+    .brand img { width: 88px; height: auto; }
+    .topnav span:not(.active), .account-name, .account img { display: none; }
+    .menu-item { padding: 0 5px; text-align: center; }
+    .menu-head { padding-inline: 5px 18px; }
+    .menu-head .arrow { right: 12px; }
+    .field-row, html[lang="en"] .field-row { grid-template-columns: 1fr; gap: 4px; }
+    .field-label { text-align: left; padding-top: 0; }
+    .error-message { margin-left: 0; }
+  }
+  @media (max-width: 420px) {
+    .date-range { grid-template-columns: 1fr; gap: 4px; }
+    .date-range > span { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="data:image/png;base64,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" alt="T-matrix"></div>
+  <nav class="topnav" aria-label="一级导航" data-i18n-aria-label="一级导航">
+    <span data-i18n="系统管理">系统管理</span><span data-i18n="业务管理">业务管理</span><span class="active" data-i18n="营销管理">营销管理</span><span data-i18n="数据统计">数据统计</span>
+  </nav>
+  <div class="account-bar">
+    <select class="language" id="language" aria-label="语言" data-i18n-aria-label="语言">
+      <option value="zh-CN" lang="zh-CN">简体中文</option>
+      <option value="en" lang="en">English</option>
+    </select>
+    <span class="account"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAD4AAAA+CAIAAAD8oz8TAAAKrWlDQ1BJQ0MgUHJvZmlsZQAAeJyVlwdQU1kXx+976SGhJYQOoYYiSCeAlBBaAAXpYCMkAUIJMRAE7MjiCq4FFRFsoAsiCq5KETuiWFgEFOwuyKKirIsFUVH5HjCE3f3m+775zsyZ+3vnnXvuuXfenfk/AMiKXLE4BVYEIFWUIQnx9aRHRcfQca8ABNCAANSAC5eXLmYFBwcCxGbGv9vHXiQbsTsWk7X+/f1/NSW+IJ0HABSMcBw/nZeK8GnEX/HEkgwAUAeRuMGKDPEktyJMlSANInx/khOmeXiS46YYDaZywkLYCFMBwJO4XEkCACQ6Eqdn8hKQOiQPhK1EfKEIYTHCbqmpaXyETyBsguQgMdJkfWbcX+ok/K1mnKwml5sg4+m9TBneS5guTuFm/5/H8b8tNUU6s4Yx4qREiV8IMiojZ3Y/OS1AxqK4BUEzLORP5U9xotQvfIZ56eyYGeZzvQJkc1MWBM5wvNCHI6uTwQmbYUG6d+gMS9JCZGvFS9isGeZKZteVJofL4okCjqx+TmJY5AxnCiMWzHB6cmjAbA5bFpdIQ2T9C0S+nrPr+sj2npr+l/0KObK5GYlhfrK9c2f7F4hYszXTo2S98QVe3rM54bJ8cYanbC1xSrAsX5DiK4unZ4bK5mYgH+Ts3GDZGSZx/YNnGLBBGkhBXALoIBB58gIgQ5CVMbkRdpo4WyJMSMygs5AbJqBzRDzLOXQbKxsHACbv6/Tn8J42dQ8h2s3Z2IZ6AFwvTExMnJ2NBWwD4BQDAGLnbIyxHQAFTQCul/Okkszp2NRdwgAiUABUoA50gAEwARbABjgAF+ABvIE/CAJhIBosBTyQCFKRzleAVWA9yAeFYBvYBUrBAXAIHAHHwUnQCM6By+AauAU6QQ94BPrAIHgNRsBHMA5BEA4iQxRIHdKFjCBzyAZiQm6QNxQIhUDRUCyUAIkgKbQK2gAVQkVQKVQOVUO/QGegy9ANqAt6APVDQ9A76AuMgkkwFdaGjeG5MBNmwQFwGLwEToCXwzlwHrwFLoEr4GNwA3wZvgX3wH3wa3gUBVByKBpKD2WBYqLYqCBUDCoeJUGtQRWgilEVqFpUM6oNdQfVhxpGfUZj0RQ0HW2BdkH7ocPRPPRy9Br0ZnQp+gi6Ad2KvoPuR4+gv2PIGC2MOcYZw8FEYRIwKzD5mGJMJaYecxXTgxnEfMRisTQsA+uI9cNGY5OwK7GbsfuwddhL2C7sAHYUh8Op48xxrrggHBeXgcvH7cEdw13EdeMGcZ/wcnhdvA3eBx+DF+Fz8cX4o/gL+G78C/w4QZFgRHAmBBH4hGzCVsJhQjPhNmGQME5UIjKIrsQwYhJxPbGEWEu8SnxMfC8nJ6cv5yS3UE4ot06uRO6E3HW5frnPJGWSGYlNWkySkraQqkiXSA9I78lksjHZgxxDziBvIVeTr5Cfkj/JU+Qt5TnyfPm18mXyDfLd8m8UCApGCiyFpQo5CsUKpxRuKwwrEhSNFdmKXMU1imWKZxTvKY4qUZSslYKUUpU2Kx1VuqH0UhmnbKzsrcxXzlM+pHxFeYCCohhQ2BQeZQPlMOUqZZCKpTKoHGoStZB6nNpBHVFRVrFTiVDJUilTOa/SR0PRjGkcWgptK+0krZf2RVVblaUqUN2kWqvarTqmpqnmoSZQK1CrU+tR+6JOV/dWT1bfrt6o/kQDrWGmsVBjhcZ+jasaw5pUTRdNnmaB5knNh1qwlplWiNZKrUNa7Vqj2jravtpi7T3aV7SHdWg6HjpJOjt1LugM6VJ03XSFujt1L+q+oqvQWfQUegm9lT6ip6XnpyfVK9fr0BvXZ+iH6+fq1+k/MSAaMA3iDXYatBiMGOoazjdcZVhj+NCIYMQ0SjTabdRmNGbMMI403mjcaPySocbgMHIYNYzHJmQTd5PlJhUmd02xpkzTZNN9pp1msJm9WaJZmdltc9jcwVxovs+8aw5mjtMc0ZyKOfcsSBYsi0yLGot+S5ploGWuZaPlm7mGc2Pmbp/bNve7lb1VitVhq0fWytb+1rnWzdbvbMxseDZlNndtybY+tmttm2zf2pnbCez22923p9jPt99o32L/zcHRQeJQ6zDkaOgY67jX8R6TygxmbmZed8I4eTqtdTrn9NnZwTnD+aTzny4WLskuR11ezmPME8w7PG/AVd+V61ru2udGd4t1O+jW567nznWvcH/mYeDB96j0eMEyZSWxjrHeeFp5SjzrPcfYzuzV7EteKC9frwKvDm9l73DvUu+nPvo+CT41PiO+9r4rfS/5YfwC/Lb73eNoc3icas6Iv6P/av/WAFJAaEBpwLNAs0BJYPN8eL7//B3zHy8wWiBa0BgEgjhBO4KeBDOClwefXYhdGLywbOHzEOuQVSFtoZTQZaFHQz+GeYZtDXsUbhIuDW+JUIhYHFEdMRbpFVkU2Rc1N2p11K1ojWhhdFMMLiYipjJmdJH3ol2LBhfbL85f3LuEsSRryY2lGktTlp5fprCMu+xULCY2MvZo7FduELeCOxrHidsbN8Jj83bzXvM9+Dv5QwJXQZHgRbxrfFH8ywTXhB0JQ4nuicWJw0K2sFT4Nskv6UDSWHJQclXyREpkSl0qPjU29YxIWZQsak3TSctK6xKbi/PFfcudl+9aPiIJkFSmQ+lL0psyqIgwapeaSH+Q9me6ZZZlfloRseJUllKWKKs92yx7U/aLHJ+cn1eiV/JWtqzSW7V+Vf9q1uryNdCauDUtaw3W5q0dXOe77sh64vrk9b/mWuUW5X7YELmhOU87b13ewA++P9Tky+dL8u9tdNl44Ef0j8IfOzbZbtqz6XsBv+BmoVVhceHXzbzNN3+y/qnkp4kt8Vs6tjps3b8Nu020rXe7+/YjRUpFOUUDO+bvaNhJ31mw88OuZbtuFNsVH9hN3C3d3VcSWNK0x3DPtj1fSxNLe8o8y+r2au3dtHdsH39f936P/bUHtA8UHvhyUHjwfrlveUOFcUXxIeyhzEPPD0ccbvuZ+XN1pUZlYeW3KlFV35GQI63VjtXVR7WObq2Ba6Q1Q8cWH+s87nW8qdaitryOVld4ApyQnnj1S+wvvScDTracYp6qPW10em89pb6gAWrIbhhpTGzsa4pu6jrjf6al2aW5/qzl2apzeufKzquc33qBeCHvwsTFnIujl8SXhi8nXB5oWdby6ErUlbutC1s7rgZcvX7N59qVNlbbxeuu18/dcL5x5ibzZuMth1sN7fbt9b/a/1rf4dDRcNvxdlOnU2dz17yuC93u3ZfveN25dpdz91bPgp6u3vDe+/cW3+u7z7//8kHKg7cPMx+OP1r3GPO44Inik+KnWk8rfjP9ra7Poe98v1d/+7PQZ48GeAOvf0///etg3nPy8+IXui+qX9q8PDfkM9T5atGrwdfi1+PD+X8o/bH3jcmb0396/Nk+EjUy+FbyduLd5vfq76s+2H1oGQ0effox9eP4WMEn9U9HPjM/t32J/PJifMVX3NeSb6bfmr8HfH88kToxIeZKuFNSAIU4HB8PwLsqAMjRAFA6Ef2waFpPTxk0/Q8wReA/8bTmnjJEudQiw6QsYl8C4ATixh4AyCPPk5IozAPAtrYyn9G+Uzp90rDIH8tBr0l6sGPJOvAPm9bwf+n7nyOYrGoH/jn+CyeqBmo8ASLxAAAN/0lEQVR42tWa+28c13XHz7n3zszOY5/kkjQpkqJI6mWLFK0XbUmRlEqOYhd26wINYBRIH0hdoG77B7joDwX6Q5u06A8ukMZAEgdBAqRFUBgwYLdOY8kJQFuWJVq0FJKixYf40JLLfczsY1739oehVnzsUru0ayHzC0Fyd+Yz557zPeeee1BO7offzot9IXehlBqaqmuhkKIoiiwzRiklBAGAc+H7vuN5tu2UbbtQLFvFku/7jxhdkaV4NBKLGIau1foMIUgIkySmq6HKH61CMZu3Mrm87bg7fjruzGGiYSPZFI9FjA33IkRT9Vi8KRpLaJqhhEIAYJfLxaKVy65mM+liqSA4X/+VbN5aTmdypvVloEfDxmMtTQ/MjBg2Ip3dvYNDw/sODMohVSACoEB88AwhAAQK4ZRL47dGR6+NzM1MmVYehKgswmIq3egLNICuyFJHW0siFllzNSb19h88f/HFlrYOKskuYTZQjigAQGx9DiAAEUIBX+Ke7zqppfl33/751ORNz1vzmdVsfn4pVb8L1YvenIh1tbcFkSfLyrHhs8eGzyRa2j0WcpF4AkQ14CrPA0AAhiAJzrzyamrhysilKyPvOY4dxPTswtLKavYLQ+/uaEs2xQMl6d936Nz559u7+1wpVBbARV3EVd+BIIQQmFtenLn9y3ffnBy/ESjPcjozM79Uh6zpzdv+m/Tv7gycRNX051546Znf/Yae7LBQcnYKXbkEgCvAJSyeSA4MHIlGYjPTk57r6ppqaFrWNIUQO0SXGOvf0xXWNQBoam59+ZVXe/cftlioLFB8cZlFALiAPpN7OnsGBo6O3xotFQuKIkfCRi5v8Y2KVBc6paR/T1cgxrt79r78V3+rxJN5QR+aS4TggnMhuBCcc19wLjgPxATXyc6miwPYQIxw+PjRk9OfjWezaVliYUPP5PK1bF/T1/f2dEXCOgAcfOLIS998xVX0At/OQ4QQQnDfddNLs/lMyi2XBEAhnwn+q4Xj8ZaO1s5eyhhBAjXeAQF0ApJd+Mkbr90cuwoAebMwcWe2AfRKXHZ27fnWX77qquESf4hnW7n0pyPvjn982cquVF7GzGXWPyva3Hr41LNPnntBCWnbhK9KQCqZr//bP8zNfrZN1FZxmOZErKMtGfj3X/z133EtUuQPce65yU/efuOfZ8avO6XC+vW1y6X1C2OXCndvj81OjPYeOiEraq27eQKYLD85eOzG6IelYkHXVMf1iqXyQ9AVWerf3YWIqqa//MqrSjxpcbI99/zU2Ds//tdiISf45kDYiA4AwLlfyGdWFqb3DZ0mlNa6pytQUeTH9x+6dvXXnutGDGM1m/N9vh16d8djmhqilD73wku9+w/nBRXbhqRtl97+8b9YubSoJgVb0QFAcJ5fTWGoqb27lxCyDX1c17WQOjl+A0BIjGVy5obCblN9Ekh4/75DQ8e/kkfGt7U3F3zi6uXs8qLgvCFB9D3v5of/O52y/drf4wB5ZEPHv9K/7xAAJGKRaNioif5YS1OQ58+df57Lmvcw9ea+PzX2QaPcgYBmF8ZX8v5s2nN9sY3Tc1k7d/55WVYqeFXQo+G1svvY8Nn27r5CHXlHCJ66OyVEXeiIuF7XfbfslMyVPJ9f9WvRC4CCwPbuvmPDZwHA0LX1hn+AHqghY9Kx4TOuFKoHx7XLrl2uk1tRlP6+Dc7t2RYXYtkUd1f9Wp7DAVwpdGz4DGNSBXIDuiJLwb6ht/9goqW9LOpZdOG5Tj3chBBZlp/92oWLz/yOoihb7gMrpphd8WrRlwUkWtp7+w8CQCxiKLK0AT0ejQTGOX/xRY+F+BdUoyAiIaRnd/ef/vEfnT71VOeujuHjR7eWA0LAiiVmVryqz+UCPBY6f/HFIAevoVb2poHJw+FIS1tHGYloBD0SCSuyDAgASBAppYwxTVWNsEGBHzywr3NXB2MMESVJuvjMeUWRPxm7ubCwuIl+1RIAXnczo2RLfYakpa0jHI6Y+VwsYiwtp9fQKaVBgHZ191FJ8erjxvuRd/HCV586cYwSuvZXAAREBERMpVKEYMW/EVFR5K+eO0MpW1xcwrWNxwPrBvS7m9kmufcEUEnp6u779MZVQ9copb7vEwAwtLWcPDg07BIq6nUGaI/QeCyqyLIaCqlqSFVDaiikhkL3exoSY3RT0kFESihjTNe0nqREcLNvrFpiesXbpLcCwCV0cGg4+DUAZgCga6FgP7/3wEAZ6kYHiIX4y3/2zVAohLWTYtX2Ru+e3Z27XmK6ly4KX+Am+vQWzxEANtC9BwaQEMG5roVypsUAIKQoAKBpuqyoRcQ6Nz8CwORa1+4eCqJ2HV5dcDo7d3Gg1/JRLrCadkHaEoheZ4IyuvYBjigrqqbpBcsMgAkAKIoMALFYk8AGtj8CMOerdwqRnMMaEiQBWOTqqLnrnh0VgDWUF1ZMcXddthIAAjEWa6oAEwCQGQOAaCwBgA3tNwWgBcaSY1Q1Xu3KB6dLTfPlOAfcNm/AsinmV32P32cHjMYSFWASKAwAaJrR2MLfD1ZkEgA29MJZT6uv1IFlU8zdz1YCUdOMCjAJ4gYAgj7bDq4yl0xfFvXRC8Ccp2Vdte5CbS1bBY4TQAbA5POnTAE470QdXtetbM5GzfaGHCyI2pnlzZUCCXpOQV8Td0rvCTZdTpR9uv3HSly6mu8qeErjRTJki6LsCLtcrgATAAh6TsWiBULs1PBQFtItqylVkj2OVUMz52kfZPdkXF3ADk1EEIpFqwJMAMDxPADIZVcRAHHnboOMzZRj6TJbX6IHP2wIfZTrNj2lIVfZpAcMRS67WgEmAGDbDgBkM2kU/PO5PSoylWRapTwWxBV0x/YGAALIiMhm0hVgAgBl2waAYqlgl0tUfK56lyAoyNe3le4XqB6BndsFETRZ+E6pWCpUgAkAFIrlYKM+fmtUAb9RywQ9W4JAURjEDhGvSvsSvaRiSYQzApQAwYYt0qLy8VujwT44AGYAYBXXWg6j10aeGHqKUOaLh7MiAiIQBFVCTQJNAmrnZFGi1azL0H/CWOiPFopSe9FD08aVArg+cAFcgC8eIhCMQKsqfnVtZK3TViytofu+bxWKhq7NzUx5rk2p4m+7droE/c0krqEuIVvXP3ScyEratW2+tcGJiGFV7m1NKMpaPRIUiZkSpCz48C5ZLcI2WzNNQuTO3MxUcHoTKAyrHEcZumZa+dTSfHK34ULNjld7GA+1EU2usuSyLLW1tpimZVqWs+5cRZZDkUgsEotTyja5QZMGTRp0x/nlO+TmveoFFEFIKCJ9b9608gHqhu6X63mtzQkAyOcyg4PHPCpVjSldxic7iK7UlNBgHxQJh8OGrus6k9R4IhlPJFVNJ6RmwmIUWgwxk8FStXMkVcJ9Meetn/8gvbwEADPzi0H/YM0MtuNm81YsYkxN3lxNLUR29W3a5hXN7GdjH8QVL3uD0PqqFSHgzswMiLpqM5/DQh4XCvKuwWfUaOt6/2w1wFpdnJq8GZi8ck72YAWX05lYxPA898rIpYsv7CJ0QyumaGav/M9/ek65gZwlxNz0bVG32nIBRNaa9xxZj65QaFfd99+7FBz0LacfdL0foOdMKwjWKyPvDRw+0dr7uLWuASYE9zw3OGerm1zYti0aSRQSYevbgAShJ4aZhakrI+8FAbr+bHVDubeYSgOA49i/fPdN4hQZwqO9IgompfKlX7wZmCzAq46eM63VbB4AJsdvXPvwckR45NFxKxQOJfmn196fHL8BAKvZ/Kbj7M1s80upYJbi7bd+llleMAjfsekJIYQQ3FFBRxH2NaOdXXrnrZ/5vs+5mF9KbalqNm0FHHd2YQkASsXC9//926KQ10nDRRMiSpLckmzb03tA18MNtTrWXDxBmoj1w+99u1QsAMDswtLWA/gqN11ZzQaBnF6598PvfUeyCyppjNvQw0OHj+/d+/j+g4dPnfl6S/IxRFL316E7SvZo5R+9/p30yr1AVaoevVe/48z8Ut4sAMD0nYmfvPGaVDIjjNW58pSyvv4DirK205Uk6YnB46H6Nr4Esa9Z6jWKP/3Ra9N3JgAgbxZqHbrXPPLNmmYkbMgSW04t3p4Ye/rps22tnXMzkw/VR1lWOto7g5xv23agkgvzs/bDOvFGOPr8H/zJ0cNHfvDdfwwSUKFUvj09V0tea6ILIXJ5K2zossTyuczYJx89ffrC4JFTS0tzhUJ+m/NvBEwm2yRJrqA7jjMzPeG6NadFGGPtu3r+/G/+vnP33u9/95+WFu+ucd+Z82qPWm03I8A5z+TyuqoqilwqFq5fG4knkqfPPJdIJJfv3XWc6ulGCCgUzHi8iRDqOI7j2Lc+/TiTSVf9MCIJR6IXnv3G7/3ht+bnZ//jp6/nc5nAT25Pb8cNOxsqOX3267qmXf/4VxO3rudyad/ztspiOByJRhOZ9MpqOpW6N791To1SGo7EHx84cfLss5TJv77835MTYw0Nlex4lOfMk0dPKYpy/er7M5/9JptZKdsl33PXO5IQ4u7GGgYJYVSSFaWpua2n7+DJs8/Jinr945GPPrj0/zXKUzlvqjJA9bXfjyeaHMf+zdhHUxNj6fSS73vcD8Yy+Nz0bQRAQiillDLNCA8MnTxx8kI4mjDN3C/e+a8vY4CqclUZWwtHurr7BoeG9+4foIzZpaLtlD3X9TynYOYJpbIcCqmaphuUssnxsdFrI7Mzt03zSxxb2/QC1YcFNT0WqzEsmE0Xi490WHCTCz10RLPq9ShHNLfKxZc/GIu/vePI/wezjyttn+vHewAAAABJRU5ErkJggg==" alt=""><span class="account-name">夏冰</span></span>
+  </div>
+</header>
+
+<nav class="sidebar" aria-label="营销管理" data-i18n-aria-label="营销管理">
+  <button type="button" class="menu-head" aria-expanded="true" aria-controls="content-menu"><span data-i18n="内容管理">内容管理</span><i class="arrow" aria-hidden="true"></i></button>
+  <div class="menu-items" id="content-menu">
+    <span class="menu-item" data-i18n="Banner管理">Banner管理</span>
+    <span class="menu-item" data-i18n="内容管理">内容管理</span>
+  </div>
+  <button type="button" class="menu-head" aria-expanded="true" aria-controls="activity-menu"><span data-i18n="活动管理">活动管理</span><i class="arrow" aria-hidden="true"></i></button>
+  <div class="menu-items" id="activity-menu">
+    <span class="menu-item" data-i18n="邀请裂变">邀请裂变</span>
+    <a class="menu-item active" href="#celebrity-invitation-codes" aria-current="page" data-i18n="明星邀请码">明星邀请码</a>
+    <span class="menu-item" data-i18n="签到管理">签到管理</span>
+    <span class="menu-item" data-i18n="新手任务">新手任务</span>
+    <span class="menu-item" data-i18n="成长激励">成长激励</span>
+    <span class="menu-item" data-i18n="限时抢活动">限时抢活动</span>
+    <span class="menu-item" data-i18n="转盘活动">转盘活动</span>
+    <span class="menu-item" data-i18n="券发放管理">券发放管理</span>
+    <span class="menu-item" data-i18n="社媒活动">社媒活动</span>
+  </div>
+</nav>
+
+<main class="workspace" id="celebrity-invitation-codes">
+  <nav class="breadcrumb" aria-label="当前位置" data-i18n-aria-label="当前位置"><span data-i18n="营销管理 / 活动管理 /">营销管理 / 活动管理 /</span> <span aria-current="page" data-i18n="明星邀请码">明星邀请码</span></nav>
+  <section class="panel" aria-label="明星邀请码活动" data-i18n-aria-label="明星邀请码活动">
+    <div class="toolbar">
+      <form class="filters" id="activity-filters" aria-label="筛选活动" data-i18n-aria-label="筛选活动">
+        <div class="filter-field">
+          <label for="filter-site" data-i18n="站点">站点</label>
+          <select class="control" id="filter-site" name="site"><option value="" data-i18n="全部">全部</option></select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-name" data-i18n="活动名称">活动名称</label>
+          <input class="control" id="filter-name" name="name" type="search" placeholder="请输入活动名称" data-i18n-placeholder="请输入活动名称">
+        </div>
+        <div class="filter-field">
+          <label for="filter-status" data-i18n="状态">状态</label>
+          <select class="control" id="filter-status" name="status">
+            <option value="" data-i18n="全部">全部</option>
+            <option value="enabled" data-i18n="已启用">已启用</option>
+            <option value="disabled" data-i18n="已停用">已停用</option>
+          </select>
+        </div>
+        <button type="submit" class="btn primary" data-i18n="查询">查询</button>
+        <button type="button" class="btn secondary" id="reset-filters" data-i18n="重置">重置</button>
+      </form>
+      <button type="button" class="btn primary" id="add-activity" data-i18n="新增活动">新增活动</button>
+    </div>
+    <p class="storage-error" id="load-error" role="alert" hidden></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="活动列表，可横向滚动" data-i18n-aria-label="活动列表，可横向滚动">
+      <table aria-label="明星邀请码活动列表" data-i18n-aria-label="明星邀请码活动列表">
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="站点">站点</th>
+            <th scope="col" data-i18n="活动名称">活动名称</th>
+            <th scope="col" data-i18n="明星邀请码">明星邀请码</th>
+            <th scope="col" data-i18n="奖励类型">奖励类型</th>
+            <th scope="col" data-i18n="奖励配置">奖励配置</th>
+            <th scope="col" data-i18n="累计交易门槛">累计交易门槛</th>
+            <th scope="col" data-i18n="活动时间">活动时间</th>
+            <th scope="col" data-i18n="发放上限">发放上限</th>
+            <th scope="col" data-i18n="状态">状态</th>
+            <th scope="col" class="sticky" data-i18n="操作">操作</th>
+          </tr>
+        </thead>
+        <tbody id="activity-rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="activity-form">
+    <header class="dialog-head">
+      <h1 id="editor-title" data-i18n="新增活动">新增活动</h1>
+      <button type="button" class="close" data-close aria-label="关闭弹窗" data-i18n-aria-label="关闭弹窗">×</button>
+    </header>
+    <div class="dialog-body">
+      <div class="field-row">
+        <label class="field-label" for="site"><span class="required" aria-hidden="true">*</span><span data-i18n="站点">站点</span></label>
+        <select class="control" id="site" name="site" required autofocus>
+          <option value="" data-i18n="请选择站点">请选择站点</option>
+          <option value="TroveLoop">TroveLoop</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label class="field-label" for="name"><span class="required" aria-hidden="true">*</span><span data-i18n="活动名称">活动名称</span></label>
+        <input class="control" id="name" name="name" required placeholder="请输入活动名称（最多 50 个字符）" data-i18n-placeholder="请输入活动名称（最多 50 个字符）">
+      </div>
+      <div class="field-row">
+        <label class="field-label" for="codes"><span class="required" aria-hidden="true">*</span><span data-i18n="明星邀请码">明星邀请码</span></label>
+        <div>
+          <input class="control" id="codes" name="codes" required placeholder="请输入邀请码" data-i18n-placeholder="请输入邀请码" aria-describedby="codes-help">
+          <small class="hint" id="codes-help" data-i18n="每码 6 位，最多 20 个码，用逗号分隔。同一码同一时间只能绑定一个已启用活动。">每码 6 位，最多 20 个码，用逗号分隔。同一码同一时间只能绑定一个已启用活动。</small>
+        </div>
+      </div>
+      <div class="field-row">
+        <span class="field-label" id="reward-label"><span class="required" aria-hidden="true">*</span><span data-i18n="奖励类型">奖励类型</span></span>
+        <fieldset class="choice-group" aria-labelledby="reward-label">
+          <label><input type="radio" name="reward" value="coupon" required checked><span data-i18n="优惠券">优惠券</span></label>
+          <label><input type="radio" name="reward" value="cash" required><span data-i18n="现金">现金</span></label>
+        </fieldset>
+      </div>
+      <div class="field-row" id="coupon-field">
+        <label class="field-label" for="coupon"><span class="required" aria-hidden="true">*</span><span data-i18n="优惠券">优惠券</span></label>
+        <select class="control" id="coupon" name="coupon" required>
+          <option value="">请选择优惠券模板</option>
+          <option value="新客交易优惠券" data-site="TroveLoop" data-i18n="新客交易优惠券">新客交易优惠券</option>
+          <option value="品牌合作优惠券" data-site="TroveLoop" data-i18n="品牌合作优惠券">品牌合作优惠券</option>
+          <option value="礼品卡交易优惠券" data-site="TroveLoop" data-i18n="礼品卡交易优惠券">礼品卡交易优惠券</option>
+        </select>
+      </div>
+      <div class="field-row" id="cash-field" hidden>
+        <label class="field-label" for="cash"><span class="required" aria-hidden="true">*</span><span data-i18n="现金">现金</span></label>
+        <div class="amount-field">
+          <input class="control" id="cash" name="cash" type="number" step="any" inputmode="decimal" placeholder="最高 10，最多两位小数" data-i18n-placeholder="最高 10，最多两位小数" aria-describedby="cash-unit" required disabled>
+          <span class="amount-unit" id="cash-unit">Points</span>
+        </div>
+      </div>
+      <div class="field-row">
+        <label class="field-label" for="minimum" data-i18n="累计交易门槛">累计交易门槛</label>
+        <div class="amount-field">
+          <input class="control" id="minimum" name="minimum" type="number" step="any" inputmode="decimal" placeholder="选填，最高 1,000，最多两位小数" data-i18n-placeholder="选填，最高 1,000，最多两位小数" aria-describedby="minimum-unit">
+          <span class="amount-unit" id="minimum-unit">Points</span>
+        </div>
+      </div>
+      <div class="field-row">
+        <span class="field-label"><span class="required" aria-hidden="true">*</span><span data-i18n="活动时间">活动时间</span></span>
+        <div>
+          <div class="date-range">
+            <input class="control" id="start" name="start" type="datetime-local" step="1" aria-label="活动开始时间" data-i18n-aria-label="活动开始时间" aria-describedby="date-help" required>
+            <span aria-hidden="true" data-i18n="至">至</span>
+            <input class="control" id="end" name="end" type="datetime-local" step="1" aria-label="活动结束时间" data-i18n-aria-label="活动结束时间" aria-describedby="date-help" required>
+          </div>
+          <small class="hint" id="date-help" data-i18n="以尼日利亚时间（UTC+1）为准。用户须在活动期内用码注册，并在活动结束前达标。">以尼日利亚时间（UTC+1）为准。用户须在活动期内用码注册，并在活动结束前达标。</small>
+        </div>
+      </div>
+      <div class="field-row">
+        <span class="field-label" id="cap-label"><span class="required" aria-hidden="true">*</span><span data-i18n="发放上限">发放上限</span></span>
+        <div>
+          <fieldset class="choice-group" aria-labelledby="cap-label">
+            <label><input type="radio" name="cap" value="none" required checked><span data-i18n="不限制">不限制</span></label>
+            <label><input type="radio" name="cap" value="count" required><span data-i18n="最大发放数量">最大发放数量</span></label>
+            <label><input type="radio" name="cap" value="budget" required><span data-i18n="总预算">总预算</span></label>
+          </fieldset>
+          <div class="amount-field cap-value" id="cap-amount" hidden>
+            <input class="control" id="cap-value" name="capValue" type="number" inputmode="decimal" required disabled>
+            <span class="amount-unit" id="cap-unit" hidden>Points</span>
+          </div>
+          <small class="hint" id="cap-help" hidden data-i18n="同一活动的所有邀请码共用上限，超出上限不发放。">同一活动的所有邀请码共用上限，超出上限不发放。</small>
+        </div>
+      </div>
+      <p class="error-message" id="editor-error" role="alert" hidden></p>
+    </div>
+    <footer class="dialog-foot">
+      <button type="button" class="btn" data-close data-i18n="取消">取消</button>
+      <button type="submit" class="btn primary" data-i18n="保存">保存</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="status-dialog" class="confirm-dialog" aria-labelledby="status-title" aria-describedby="status-copy">
+  <header class="dialog-head">
+    <h1 id="status-title"></h1>
+    <button type="button" class="close" data-close aria-label="关闭弹窗" data-i18n-aria-label="关闭弹窗">×</button>
+  </header>
+  <div class="dialog-body">
+    <p id="status-copy"></p>
+    <p class="error-message" id="status-error" role="alert" hidden></p>
+  </div>
+  <footer class="dialog-foot">
+    <button type="button" class="btn" data-close autofocus data-i18n="取消">取消</button>
+    <button type="button" class="btn primary" id="confirm-status"></button>
+  </footer>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+  const languageKey = 'tmatrix.celebrity-invitation-code.language';
+  const english = {
+    "T-matrix · 明星邀请码": "T-matrix · Celebrity Invitation Codes",
+    "一级导航": "Primary navigation",
+    "语言": "Language",
+    "系统管理": "System",
+    "业务管理": "Business",
+    "营销管理": "Marketing",
+    "数据统计": "Analytics",
+    "内容管理": "Content Management",
+    "Banner管理": "Banner Management",
+    "活动管理": "Activity Management",
+    "邀请裂变": "Referral Campaigns",
+    "明星邀请码": "Celebrity Invitation Codes",
+    "签到管理": "Check-in Management",
+    "新手任务": "New User Tasks",
+    "成长激励": "Growth Incentives",
+    "限时抢活动": "Flash Sales",
+    "转盘活动": "Spin to Win",
+    "券发放管理": "Coupon Distribution",
+    "社媒活动": "Social Media Activities",
+    "当前位置": "Breadcrumb",
+    "营销管理 / 活动管理 /": "Marketing / Activity Management /",
+    "明星邀请码活动": "Celebrity invitation activities",
+    "明星邀请码活动列表": "Celebrity invitation activity list",
+    "筛选活动": "Filter activities",
+    "活动列表，可横向滚动": "Activity list, horizontally scrollable",
+    "站点": "Site",
+    "全部": "All",
+    "活动名称": "Activity Name",
+    "状态": "Status",
+    "已启用": "Enabled",
+    "已停用": "Disabled",
+    "查询": "Search",
+    "重置": "Reset",
+    "新增活动": "New Activity",
+    "编辑活动": "Edit Activity",
+    "奖励类型": "Reward Type",
+    "奖励配置": "Reward Details",
+    "累计交易门槛": "Cumulative Trade Threshold",
+    "活动时间": "Activity Period",
+    "活动开始时间": "Activity Start",
+    "活动结束时间": "Activity End",
+    "发放上限": "Issuance Limit",
+    "操作": "Actions",
+    "关闭弹窗": "Close dialog",
+    "请输入活动名称": "Enter activity name",
+    "请输入活动名称（最多 50 个字符）": "Enter activity name (up to 50 characters)",
+    "请输入邀请码": "Enter invitation codes",
+    "请选择站点": "Select a site",
+    "每码 6 位，最多 20 个码，用逗号分隔。同一码同一时间只能绑定一个已启用活动。": "Use up to 20 comma-separated codes, each 6 characters long. A code can belong to only one enabled activity at a time.",
+    "优惠券": "Coupon",
+    "现金": "Cash",
+    "请选择优惠券模板": "Select a coupon template",
+    "请先选择站点": "Select a site first",
+    "新客交易优惠券": "New Customer Trading Coupon",
+    "品牌合作优惠券": "Brand Partnership Coupon",
+    "礼品卡交易优惠券": "Gift Card Trading Coupon",
+    "最高 10，最多两位小数": "Up to 10, with 2 decimal places",
+    "选填，最高 1,000，最多两位小数": "Optional, up to 1,000 with 2 decimal places",
+    "至": "to",
+    "以尼日利亚时间（UTC+1）为准。用户须在活动期内用码注册，并在活动结束前达标。": "Times are in Nigeria time (UTC+1). Users must register with a code during the activity and qualify before it ends.",
+    "不限制": "Unlimited",
+    "最大发放数量": "Maximum Issuance Quantity",
+    "总预算": "Total Budget",
+    "同一活动的所有邀请码共用上限，超出上限不发放。": "All codes in an activity share one limit. Rewards stop when the next issuance would exceed that limit.",
+    "请输入正整数，最高 100,000": "Enter a whole number from 1 to 100,000",
+    "最高 10,000，最多两位小数": "Up to 10,000, with 2 decimal places",
+    "取消": "Cancel",
+    "保存": "Save",
+    "编辑": "Edit",
+    "开启": "Enable",
+    "关闭": "Disable",
+    "开启活动": "Enable Activity",
+    "关闭活动": "Disable Activity",
+    "确认开启": "Confirm Enable",
+    "确认关闭": "Confirm Disable",
+    "确定开启活动「{name}」吗？": "Enable “{name}”?",
+    "确定关闭活动「{name}」吗？": "Disable “{name}”?",
+    "活动创建后，邀请码固定。": "Invitation codes are fixed once the activity is created.",
+    "{count} 份": "{count} rewards",
+    "暂无活动": "No activities yet",
+    "暂无符合筛选条件的活动": "No activities match the current filters",
+    "无法读取本地活动数据，请检查浏览器存储设置。": "Unable to load activity data. Check your browser storage settings.",
+    "请输入活动名称。": "Enter an activity name.",
+    "活动名称最多 50 个字符。": "The activity name must be 50 characters or fewer.",
+    "请至少填写一个邀请码。": "Enter at least one invitation code.",
+    "每个活动最多填写 20 个邀请码。": "Each activity can have up to 20 invitation codes.",
+    "每个邀请码须为 6 位大写英文字母或数字。": "Each invitation code must be 6 uppercase English letters or digits.",
+    "同一活动内的邀请码不能重复。": "Invitation codes must be unique within an activity.",
+    "活动结束时间必须晚于开始时间。": "The activity end time must be after its start time.",
+    "现金金额须大于 0 且不超过 10 Points，最多两位小数。": "The cash amount must be above 0 and at most 10 Points, with up to 2 decimal places.",
+    "累计交易门槛须大于 0 且不超过 1,000 Points，最多两位小数。": "The cumulative trade threshold must be above 0 and at most 1,000 Points, with up to 2 decimal places.",
+    "最大发放数量不得超过 100,000。": "The maximum issuance quantity must be 100,000 or fewer.",
+    "总预算须大于 0 且不超过 10,000 Points，最多两位小数。": "The total budget must be above 0 and at most 10,000 Points, with up to 2 decimal places.",
+    "总预算不能低于一份现金奖励的金额。": "The total budget must cover at least one cash reward.",
+    "邀请码 {code} 已绑定同时间段内的已启用活动。": "Invitation code {code} is already assigned to an enabled activity with an overlapping period.",
+    "该活动已被删除，请关闭弹窗后刷新列表。": "This activity has been deleted. Close the dialog and refresh the list.",
+    "新增成功": "Activity created",
+    "保存成功": "Activity saved",
+    "保存失败，请检查浏览器存储设置后重试。": "Unable to save. Check your browser storage settings and try again.",
+    "该活动已被删除。": "This activity has been deleted.",
+    "活动已结束。请调整活动结束时间后再开启。": "This activity has ended. Update the end time before enabling it.",
+    "开启成功": "Activity enabled",
+    "关闭成功": "Activity disabled",
+    "开启失败，请检查浏览器存储设置后重试。": "Unable to enable the activity. Check your browser storage settings and try again.",
+    "关闭失败，请检查浏览器存储设置后重试。": "Unable to disable the activity. Check your browser storage settings and try again.",
+    "请填写此项。": "Complete this field.",
+    "请输入有效数字。": "Enter a valid number.",
+    "请输入 1 至 100,000 的整数。": "Enter a whole number from 1 to 100,000.",
+    "请输入有效值。": "Enter a valid value."
+  };
+
+  const storageKey = 'tmatrix.celebrity-invitation-code.activities.v1';
+  const limits = { nameLength: 50, codeCount: 20, cash: 10, minimum: 1000, count: 100000, budget: 10000 };
+  const sampleActivities = [
+    {
+      id: 'example-cr', site: 'TroveLoop', name: 'CR 合作活动', codes: ['CR2026', 'CRVP26'],
+      reward: 'coupon', coupon: '新客交易优惠券', cash: '',
+      minimum: '500', start: '2026-12-01T00:00', end: '2026-12-31T23:59:59',
+      cap: 'count', capValue: '500', status: 'enabled'
+    },
+    {
+      id: 'example-ambassador', site: 'TroveLoop', name: '品牌大使活动', codes: ['TLAM26'],
+      reward: 'cash', coupon: '', cash: '5',
+      minimum: '1000', start: '2026-12-07T00:00', end: '2027-01-07T23:59:59',
+      cap: 'budget', capValue: '8000', status: 'enabled'
+    },
+    {
+      id: 'example-partner', site: 'TroveLoop', name: '达人合作活动', codes: ['TLCR26'],
+      reward: 'coupon', coupon: '品牌合作优惠券', cash: '',
+      minimum: '', start: '2026-12-15T00:00', end: '2027-01-15T23:59:59',
+      cap: 'count', capValue: '300', status: 'disabled'
+    }
+  ];
+
+  const byId = (id) => document.getElementById(id);
+  const languageSelect = byId('language');
+  const rows = byId('activity-rows');
+  const editor = byId('editor');
+  const form = byId('activity-form');
+  const fields = form.elements;
+  const filterForm = byId('activity-filters');
+  const filterSite = byId('filter-site');
+  const editorError = byId('editor-error');
+  const statusDialog = byId('status-dialog');
+  const statusError = byId('status-error');
+  const confirmStatusButton = byId('confirm-status');
+  const codesHelp = byId('codes-help');
+  const codesCreateHint = codesHelp.dataset.i18n;
+  const codesRequired = form.querySelector('label[for="codes"] .required');
+  const toast = byId('toast');
+  let language = 'zh-CN';
+  let amountFormat;
+  let toastMessage;
+  let editId = null;
+  let statusChange = null;
+  let toastTimer;
+  let filters = { site: '', name: '', status: '' };
+
+  function translate(message, values = {}) {
+    const text = language === 'en' && Object.hasOwn(english, message) ? english[message] : message;
+    return text.replace(/\{(\w+)\}/g, (placeholder, key) => values[key] ?? placeholder);
+  }
+
+  function setLanguage(selection) {
+    language = selection === 'en' ? 'en' : 'zh-CN';
+    document.documentElement.lang = language;
+    languageSelect.value = language;
+    amountFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 20 });
+
+    for (const element of document.querySelectorAll('[data-i18n]')) {
+      element.textContent = translate(element.dataset.i18n);
+    }
+    for (const attribute of ['aria-label', 'placeholder']) {
+      const key = 'data-i18n-' + attribute;
+      for (const element of document.querySelectorAll('[' + key + ']')) {
+        element.setAttribute(attribute, translate(element.getAttribute(key)));
+      }
+    }
+
+    syncForm();
+    if (!toast.hidden) toast.textContent = translate(toastMessage);
+    refreshList();
+  }
+
+  for (const option of fields.site.options) {
+    if (option.value) filterSite.append(option.cloneNode(true));
+  }
+
+  function readActivities() {
+    const saved = localStorage.getItem(storageKey);
+    if (saved === null) return sampleActivities;
+    const activities = JSON.parse(saved);
+    if (!Array.isArray(activities)) throw new Error('Invalid activity data');
+    return activities;
+  }
+
+  function writeActivities(activities) {
+    localStorage.setItem(storageKey, JSON.stringify(activities));
+    renderActivities(activities);
+  }
+
+  function textCell(row, text, className = '') {
+    const cell = row.insertCell();
+    cell.textContent = text;
+    cell.className = className;
+    return cell;
+  }
+
+  function truncatedCell(row, text) {
+    const cell = row.insertCell();
+    const content = document.createElement('span');
+    content.className = 'truncate';
+    content.textContent = text;
+    content.title = text;
+    cell.append(content);
+  }
+
+  function formatDate(value) {
+    const dateTime = value.replace('T', ' ');
+    return dateTime.length === 16 ? dateTime + ':00' : dateTime;
+  }
+
+  function formatAmount(value) {
+    return amountFormat.format(Number(value));
+  }
+
+  function capText(activity) {
+    if (activity.cap === 'count') return translate('{count} 份', { count: formatAmount(activity.capValue) });
+    if (activity.cap === 'budget') return formatAmount(activity.capValue) + ' Points';
+    return translate('不限制');
+  }
+
+  function renderActivities(activities) {
+    const matchingActivities = activities.filter((activity) =>
+      (!filters.site || activity.site === filters.site)
+      && (!filters.name || activity.name.toLowerCase().includes(filters.name))
+      && (!filters.status || activity.status === filters.status)
+    );
+    rows.replaceChildren();
+    if (!matchingActivities.length) {
+      const message = activities.length ? '暂无符合筛选条件的活动' : '暂无活动';
+      const empty = textCell(rows.insertRow(), translate(message), 'empty');
+      empty.colSpan = 10;
+      return;
+    }
+
+    for (const activity of matchingActivities) {
+      const row = rows.insertRow();
+      const isCash = activity.reward === 'cash';
+      const isEnabled = activity.status === 'enabled';
+      textCell(row, activity.site || '-', 'nowrap');
+      truncatedCell(row, activity.name);
+      truncatedCell(row, activity.codes.join(language === 'en' ? ', ' : '、'));
+      textCell(row, translate(isCash ? '现金' : '优惠券'), 'nowrap');
+      truncatedCell(row, isCash ? formatAmount(activity.cash) : (activity.coupon ? translate(activity.coupon) : activity.coupon));
+      textCell(row, activity.minimum === '' ? '-' : formatAmount(activity.minimum), 'nowrap');
+
+      const dateCell = textCell(row, formatDate(activity.start), 'date-cell');
+      const endDate = document.createElement('span');
+      endDate.textContent = translate('至') + ' ' + formatDate(activity.end);
+      dateCell.append(endDate);
+
+      textCell(row, capText(activity), 'nowrap');
+      textCell(row, translate(isEnabled ? '已启用' : '已停用'), isEnabled ? 'on nowrap' : 'off nowrap');
+
+      const operationCell = textCell(row, '', 'sticky');
+      const actions = document.createElement('div');
+      actions.className = 'row-actions';
+      const rowActions = [['edit', '编辑'], ['status', isEnabled ? '关闭' : '开启']];
+      for (const [action, label] of rowActions) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'row-action';
+        button.dataset.action = action;
+        button.dataset.id = activity.id;
+        button.textContent = translate(label);
+        button.setAttribute('aria-label', button.textContent + ' ' + activity.name);
+        actions.append(button);
+      }
+      operationCell.append(actions);
+    }
+  }
+
+  function refreshList() {
+    const loadError = byId('load-error');
+    try {
+      renderActivities(readActivities());
+      loadError.hidden = true;
+    } catch {
+      showError(loadError, '无法读取本地活动数据，请检查浏览器存储设置。');
+    }
+  }
+
+  function applyFilters() {
+    const values = new FormData(filterForm);
+    filters = {
+      site: values.get('site'),
+      name: values.get('name').trim().toLowerCase(),
+      status: values.get('status')
+    };
+    refreshList();
+  }
+
+  function showError(element, message, values) {
+    element.textContent = translate(message, values);
+    element.hidden = !message;
+  }
+
+  function showToast(message) {
+    clearTimeout(toastTimer);
+    toastMessage = message;
+    toast.hidden = false;
+    toast.textContent = translate(message);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 2300);
+  }
+
+  function openStatusDialog(activity) {
+    const enable = activity.status !== 'enabled';
+    const action = enable ? '开启' : '关闭';
+    statusChange = { id: activity.id, status: enable ? 'enabled' : 'disabled', action };
+    byId('status-title').textContent = translate(action + '活动');
+    byId('status-copy').textContent = translate('确定' + action + '活动「{name}」吗？', { name: activity.name });
+    confirmStatusButton.textContent = translate('确认' + action);
+    showError(statusError, '');
+    statusDialog.showModal();
+  }
+
+  function syncForm() {
+    const editing = editId !== null;
+    fields.codes.readOnly = editing;
+    fields.codes.required = !editing;
+    codesRequired.hidden = editing;
+    codesHelp.dataset.i18n = editing ? '活动创建后，邀请码固定。' : codesCreateHint;
+    codesHelp.textContent = translate(codesHelp.dataset.i18n);
+
+    const isCash = fields.reward.value === 'cash';
+    byId('coupon-field').hidden = isCash;
+    const hasSite = Boolean(fields.site.value);
+    fields.coupon.disabled = isCash || !hasSite;
+    const couponPlaceholder = fields.coupon.options[0];
+    couponPlaceholder.textContent = translate(hasSite ? '请选择优惠券模板' : '请先选择站点');
+    for (const option of fields.coupon.options) {
+      if (!option.value) continue;
+      const available = option.dataset.site === fields.site.value;
+      option.hidden = !available;
+      option.disabled = !available;
+    }
+    if (fields.coupon.selectedOptions[0]?.disabled) fields.coupon.value = '';
+    byId('cash-field').hidden = !isCash;
+    fields.cash.disabled = !isCash;
+
+    const cap = fields.cap.value;
+    const isCount = cap === 'count';
+    const isBudget = cap === 'budget';
+    const hasLimit = isCount || isBudget;
+    const capInput = fields.capValue;
+    byId('cap-amount').hidden = !hasLimit;
+    byId('cap-unit').hidden = !isBudget;
+    byId('cap-help').hidden = !hasLimit;
+    capInput.disabled = !hasLimit;
+    capInput.step = isCount ? '1' : 'any';
+    capInput.min = isCount ? '1' : '0';
+    capInput.inputMode = isCount ? 'numeric' : 'decimal';
+    const capLabel = isCount ? '最大发放数量' : '总预算';
+    capInput.setAttribute('aria-label', translate(capLabel));
+    capInput.setAttribute('aria-describedby', isBudget ? 'cap-unit cap-help' : 'cap-help');
+    capInput.placeholder = translate(isCount ? '请输入正整数，最高 100,000' : '最高 10,000，最多两位小数');
+  }
+
+  function openEditor(activity) {
+    form.reset();
+    clearEditorError();
+    editId = activity ? activity.id : null;
+    byId('editor-title').textContent = translate(editId === null ? '新增活动' : '编辑活动');
+
+    if (activity) {
+      fields.site.value = activity.site ?? '';
+      fields.name.value = activity.name;
+      fields.codes.value = activity.codes.join(language === 'en' ? ', ' : '，');
+      for (const key of ['reward', 'coupon', 'cash', 'minimum', 'start', 'end', 'cap', 'capValue']) {
+        fields[key].value = activity[key];
+      }
+    }
+    syncForm();
+    editor.showModal();
+    editor.scrollTop = 0;
+  }
+
+  function clearEditorError() {
+    showError(editorError, '');
+    form.querySelector('[aria-invalid="true"]')?.removeAttribute('aria-invalid');
+  }
+
+  function fieldError(field, message, values) {
+    field.setAttribute('aria-invalid', 'true');
+    showError(editorError, message, values);
+    field.focus();
+  }
+
+  function serializeForm(previousActivity) {
+    const isCash = fields.reward.value === 'cash';
+    return {
+      id: editId ?? crypto.randomUUID(),
+      site: fields.site.value,
+      name: fields.name.value.trim(),
+      codes: previousActivity?.codes ?? fields.codes.value.split(/[,，]/u).map((code) => code.trim()).filter(Boolean),
+      reward: fields.reward.value,
+      coupon: isCash ? '' : fields.coupon.value,
+      cash: isCash ? fields.cash.value : '',
+      minimum: fields.minimum.value,
+      start: fields.start.value,
+      end: fields.end.value,
+      cap: fields.cap.value,
+      capValue: fields.cap.value === 'none' ? '' : fields.capValue.value,
+      status: previousActivity?.status ?? 'disabled'
+    };
+  }
+
+  function nigeriaTimestamp(dateTime) {
+    return Date.parse(dateTime + '+01:00');
+  }
+
+  function conflictingCode(activity, activities) {
+    if (activity.status !== 'enabled') return undefined;
+    const overlaps = (other) => (
+      other.id !== activity.id && other.status === 'enabled'
+      && nigeriaTimestamp(other.start) < nigeriaTimestamp(activity.end)
+      && nigeriaTimestamp(activity.start) < nigeriaTimestamp(other.end)
+    );
+    return activity.codes.find((code) => activities.some(
+      (other) => overlaps(other) && other.codes.includes(code)
+    ));
+  }
+
+  function isPointsAmount(value, maximum) {
+    return /^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/u.test(value)
+      && Number(value) > 0 && Number(value) <= maximum;
+  }
+
+  function validateActivity(activity, activities) {
+    if (!activity.name) return [fields.name, '请输入活动名称。'];
+    if ([...activity.name].length > limits.nameLength) {
+      return [fields.name, '活动名称最多 50 个字符。'];
+    }
+    if (editId === null) {
+      if (!activity.codes.length) return [fields.codes, '请至少填写一个邀请码。'];
+      if (activity.codes.length > limits.codeCount) {
+        return [fields.codes, '每个活动最多填写 20 个邀请码。'];
+      }
+      if (activity.codes.some((code) => !/^[A-Z0-9]{6}$/u.test(code))) {
+        return [fields.codes, '每个邀请码须为 6 位大写英文字母或数字。'];
+      }
+      if (activity.codes.length !== new Set(activity.codes).size) {
+        return [fields.codes, '同一活动内的邀请码不能重复。'];
+      }
+    }
+    if (nigeriaTimestamp(activity.end) <= nigeriaTimestamp(activity.start)) {
+      return [fields.end, '活动结束时间必须晚于开始时间。'];
+    }
+    if (activity.reward === 'cash' && !isPointsAmount(activity.cash, limits.cash)) {
+      return [fields.cash, '现金金额须大于 0 且不超过 10 Points，最多两位小数。'];
+    }
+    if (activity.minimum !== '' && !isPointsAmount(activity.minimum, limits.minimum)) {
+      return [fields.minimum, '累计交易门槛须大于 0 且不超过 1,000 Points，最多两位小数。'];
+    }
+    if (activity.cap === 'count' && Number(activity.capValue) > limits.count) {
+      return [fields.capValue, '最大发放数量不得超过 100,000。'];
+    }
+    if (activity.cap === 'budget') {
+      if (!isPointsAmount(activity.capValue, limits.budget)) {
+        return [fields.capValue, '总预算须大于 0 且不超过 10,000 Points，最多两位小数。'];
+      }
+      if (activity.reward === 'cash' && Number(activity.capValue) < Number(activity.cash)) {
+        return [fields.capValue, '总预算不能低于一份现金奖励的金额。'];
+      }
+    }
+    const collision = conflictingCode(activity, activities);
+    if (collision) return [fields.codes, '邀请码 {code} 已绑定同时间段内的已启用活动。', { code: collision }];
+    return null;
+  }
+
+  document.querySelectorAll('.menu-head').forEach((section) => {
+    section.addEventListener('click', () => {
+      const expanded = section.getAttribute('aria-expanded') === 'true';
+      section.setAttribute('aria-expanded', String(!expanded));
+      byId(section.getAttribute('aria-controls')).hidden = expanded;
+    });
+  });
+
+  document.querySelectorAll('[data-close]').forEach((button) => {
+    button.addEventListener('click', () => button.closest('dialog').close());
+  });
+
+  byId('add-activity').addEventListener('click', () => openEditor());
+  languageSelect.addEventListener('change', () => {
+    setLanguage(languageSelect.value);
+    try {
+      localStorage.setItem(languageKey, language);
+    } catch {
+      // The selection still applies to the current page.
+    }
+  });
+  filterForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    applyFilters();
+  });
+  byId('reset-filters').addEventListener('click', () => {
+    filterForm.reset();
+    applyFilters();
+  });
+  form.addEventListener('input', clearEditorError);
+  form.addEventListener('invalid', (event) => {
+    event.preventDefault();
+    if (!editorError.hidden) return;
+    const field = event.target;
+    let message = '请输入有效值。';
+    if (field.validity.valueMissing) message = '请填写此项。';
+    else if (field.validity.badInput) message = '请输入有效数字。';
+    else if (field === fields.capValue && fields.cap.value === 'count') message = '请输入 1 至 100,000 的整数。';
+    fieldError(field, message);
+  }, true);
+  form.addEventListener('change', (event) => {
+    if (event.target.name === 'cap') fields.capValue.value = '';
+    syncForm();
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    clearEditorError();
+    try {
+      const activities = readActivities();
+      const position = activities.findIndex((record) => record.id === editId);
+      if (editId !== null && position < 0) {
+        showError(editorError, '该活动已被删除，请关闭弹窗后刷新列表。');
+        refreshList();
+        return;
+      }
+      const activity = serializeForm(activities[position]);
+      const problem = validateActivity(activity, activities);
+      if (problem) {
+        fieldError(...problem);
+        return;
+      }
+
+      const updated = [...activities];
+      if (position < 0) updated.unshift(activity);
+      else updated[position] = activity;
+      writeActivities(updated);
+      editor.close();
+      showToast(position < 0 ? '新增成功' : '保存成功');
+    } catch {
+      showError(editorError, '保存失败，请检查浏览器存储设置后重试。');
+    }
+  });
+
+  rows.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    let activity;
+    try {
+      activity = readActivities().find((record) => record.id === button.dataset.id);
+    } catch {
+      refreshList();
+      return;
+    }
+    if (!activity) {
+      refreshList();
+      return;
+    }
+    if (button.dataset.action === 'edit') {
+      openEditor(activity);
+      return;
+    }
+    if (button.dataset.action === 'status') {
+      openStatusDialog(activity);
+    }
+  });
+
+  confirmStatusButton.addEventListener('click', () => {
+    if (!statusChange) return;
+    const { id, status, action } = statusChange;
+    try {
+      const activities = readActivities();
+      const index = activities.findIndex((activity) => activity.id === id);
+      if (index < 0) {
+        refreshList();
+        showError(statusError, '该活动已被删除。');
+        return;
+      }
+      if (activities[index].status !== status) {
+        const updated = { ...activities[index], status };
+        if (status === 'enabled' && nigeriaTimestamp(updated.end) <= Date.now()) {
+          showError(statusError, '活动已结束。请调整活动结束时间后再开启。');
+          return;
+        }
+        const collision = conflictingCode(updated, activities);
+        if (collision) {
+          showError(statusError, '邀请码 {code} 已绑定同时间段内的已启用活动。', { code: collision });
+          return;
+        }
+        const updatedActivities = [...activities];
+        updatedActivities[index] = updated;
+        writeActivities(updatedActivities);
+      } else {
+        renderActivities(activities);
+      }
+      statusDialog.close();
+      showToast(action + '成功');
+      const rowAction = rows.querySelector('[data-action="status"][data-id="' + CSS.escape(id) + '"]');
+      (rowAction ?? byId('add-activity')).focus();
+    } catch {
+      showError(statusError, action + '失败，请检查浏览器存储设置后重试。');
+    }
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === storageKey || event.key === null) refreshList();
+  });
+  let savedLanguage;
+  try {
+    savedLanguage = localStorage.getItem(languageKey);
+  } catch {
+    // Use Simplified Chinese when browser storage is unavailable.
+  }
+  setLanguage(savedLanguage);
+</script>
+</body>
+</html>

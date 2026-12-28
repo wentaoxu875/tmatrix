@@ -42,6 +42,17 @@
 .upgrade-progress progress::-webkit-progress-value { background:var(--tbay-primary-action); border-radius:99px; }
 .upgrade-progress progress::-moz-progress-bar { background:var(--tbay-primary-action); border-radius:99px; }
 .progress-hint { color:var(--tbay-text-secondary); font-size:12px; margin-top:10px; line-height:1.5; }
+.upgrade-failure { max-width:390px; margin:0 auto; padding:clamp(34px, 9vh, 78px) 25px 32px; text-align:center; }
+.upgrade-failure-mark { display:grid; place-items:center; width:72px; height:72px; margin:0 auto 24px; border-radius:24px; color:#a34620; background:#fff2e7; }
+.upgrade-failure-mark span { display:grid; place-items:center; width:35px; height:35px; border:2px solid currentColor; border-radius:50%; font-size:24px; font-weight:750; line-height:1; }
+.upgrade-failure h2 { font-size:26px; line-height:1.2; }
+.upgrade-failure p { margin:12px 0 26px; color:var(--tbay-text-secondary); font-size:14px; line-height:1.55; }
+.upgrade-failure-actions { display:grid; gap:12px; }
+.upgrade-failure-actions button { min-height:46px; }
+.upgrade-failure-actions .secondary { display:flex; align-items:center; justify-content:center; gap:8px; }
+.upgrade-failure-actions svg { width:18px; height:18px; }
+.wallet-amount-hidden,.wallet-guide-active .wallet-amount { display:none; }
+.wallet-guide-active .wallet-amount-hidden { display:inline; }
 .app.account-app { height:852px; }
 .account-content { flex:1; min-height:0; overflow:auto; scrollbar-width:none; overscroll-behavior:contain; }
 .migration-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-top:1px solid #edf0f1; padding:5px 0 calc(5px + env(safe-area-inset-bottom)); background:white; }
@@ -217,6 +228,7 @@
     <button type="button" data-login-provider="Google">Try Google sign-in</button>
     <button type="button" data-login-provider="Apple">Try Apple sign-in</button>
     <button type="button" data-action="demo-fill">Fill in standard account credentials</button>
+    <button type="button" data-action="demo-upgrade-failure">Try upgrade failure</button>
   </nav>
   <div class="review-card">
     <strong>Password sign-in demo</strong>
@@ -301,6 +313,8 @@ const memberPages = ['member-home', 'member-wallet', 'member-profile', 'history'
 let signedInEmail = '';
 let migrationTimer = null;
 let migrationPercent = 0;
+let migrationFailed = false;
+let failNextMigration = false;
 let marketMode = 'standard';
 const migrationAssets = {
   "playstation": "data:image/webp;base64,UklGRjwFAABXRUJQVlA4IDAFAADQHQCdASovADAAPhkKhEGhBHG/BABhLYATpleuBvAPxa/bH+x/JFSP5j9vP3FyvTm3xk/4D2AfhH/JeqB0gPMB+o3otf4z+q+4D0AP2q6wD0APLE9jn9ov20+AD9gv/vdFPwW/aPtjuvvrp/Kf97lu/oP45/uH/w+EA9Ar+Kfz/8TPyKziD4z/YPyI/LfZFfzP+wfj3siP8v/mX4sf2b///Kx/O/Zz7bvlf/Se4F/F/5X/fP7R+2n9o///cgewh+prYMsgWnagM7QwK1UwPbkhmlJur+Vcex8TpZHsvNoV3+qolQtmnQ55sIJu5bteuUyIdDGTSvLAAP7/Wmg1eLuGq++xkt0ahzemJQYf/yVcZx38czP/8zRwljyZhfxFpnJtts4lad1xcfJmdtG8l+P6j33DmHgenEaz+rV4vDV+YMdwvlEuKmNxCE/UE2kcuYmWpsjFQ9pGIuvwYUN4/R3l+6shuvHDRSBmo66+v5E2r/2O45wxoC1cDoMdkcgEPQkTJHrfbJvNpenZDSTo/i4YGWYHGJ77/ElgDJpDUo4//HO1/Zf/EHKFrGgqGeywYFR1IZKojz/4EKe7Lf/gQp5QGt+xeRvHc/sXkM/6DxlW+W6/D5tBl4Jd8HzZNiczC8sBn2hGRn7R//5TpZl634pImK/hHxw7zzC/HDDuQYSf2UwrEinsCMWsh8U3/g/1g1sbhKvp7r0amth6VJnrMfBfGbWXG1ezYi+4DkOSyyoBcaBlCyvHJBdOCzjJ0+8FZ0ZuOesc5dKZdPEGK2qt9lmpgUkYb//rpIv5wIzHbnsa7Uvnze7LuHMF5gzuyt76dMRARuF1XUiRlQsaELKJmMzYAeUqmIEynVzXGbnxsXJ8aRJKpRufx2/HL+CWvutwY6Kh22J4Z7DvJgHOf5H+dzjXjcJl062OjCOsmQKa9PrSyVoWZveBEf8FVgmtgzucmtkjKswRzLI/EG3CsCtTI8S9qTDxrJwFOUZfc8MsBTLeZ6vjA1QAPNngd5wf4kaP22H6Rcl2LrznH+uFccQ1Qo//i6BuVMLyWyOzIuRR7B2o0xqXir/lguRaq1AZqHhOEIuyCc8hOVczf8r/DPgmrO8d1/hV5ftcVrNSUHn7wrU6bnImtJPjqwKJVTNiXnqIzbAkVB764thNjmx5G5542QNqY6fa2XQ8d+Ue/0LaMCaos67P5fN39qGxVt6hZKHJBM6wZPeZVX1IpwSP03+RoopxzQ//ESGTNtLmzz9eiQE8U9LlT6+Uiv8hg/BPssGOlmv31ZdU9w3bx5xzwRbAgmwHp/LJ0MForb6lT/8Ar/bFl7+brRRFvODlZ0nXZFr+V8DDqV1Al8GPgtsUacdNvhA2RpHvlGKVkP3+IhEmXP6MxwQlYugv0D8onToaXshZrOGKA3T2rBfy5n+lulXpN4yF7KkHrjHijS93qKjivVfL2fvA1+tXBKoM9SR+Cfa0xbJafiMdzAasgTxD86/zx+qwmUu8b91wxrJm4+ZlVKg61XMmH9xUM1LUBycZDmNnjjkz8qxzlDd1OBR/tFyQiowRIhTDl82dW7jWgNtSSlmBFh834jvLC7YxQ19AwdkbIeNYFnE9T72lLT/391BFiddU8dB68vcC3TRWaF7JzbjXjIPqcKSOxecBntkfDCxPl+z7HzgXGO8RhUJjSbOJsQ9A49f/ysKOt9pCqWZealwnuYWOVFmRgzD8g3DtHP2LM+3nfsyM0qm/gc3xbGEQCXgpmYhl8kARTFHI7Hu0op14AA==",
@@ -346,6 +360,20 @@ function migrationIllustration(main, left, right) {
 }
 
 function upgradeScreen() {
+  if (migrationFailed) {
+    return `<section class="upgrade-app">
+      <header class="upgrade-header"><h1>Upgrading Tbay</h1></header>
+      <div class="upgrade-failure">
+        <div class="upgrade-failure-mark" aria-hidden="true"><span>!</span></div>
+        <h2 id="upgrade-failure-title" tabindex="-1">Upgrade Failed</h2>
+        <p>We couldn’t finish upgrading your account. Try again, or contact support for help.</p>
+        <div class="upgrade-failure-actions">
+          <button type="button" class="primary" data-action="retry-migration">Retry</button>
+          <button type="button" class="secondary" data-action="upgrade-support">${icon('support')} Contact Support</button>
+        </div>
+      </div>
+    </section>`;
+  }
   return `<section class="upgrade-app">
     <header class="upgrade-header"><h1 tabindex="-1">Upgrading Tbay</h1></header>
     <div class="upgrade-body">
@@ -369,6 +397,9 @@ function upgradeScreen() {
 }
 
 function startMigration(email) {
+  const shouldFail = failNextMigration;
+  failNextMigration = false;
+  migrationFailed = false;
   migrationPercent = 0;
   go('upgrade', true);
   $('.upgrade-header h1').focus();
@@ -384,6 +415,13 @@ function startMigration(email) {
 
   function updateProgress(now) {
     const elapsed = Math.max(0, now - startedAt);
+    if (shouldFail && elapsed >= slideDuration * 1.5) {
+      migrationTimer = null;
+      migrationFailed = true;
+      go('upgrade', true);
+      $('#upgrade-failure-title').focus({preventScroll:true});
+      return;
+    }
     const nextSlide = Math.min(slides.length - 1, Math.floor(elapsed / slideDuration));
     if (nextSlide !== currentSlide) {
       slides[currentSlide].setAttribute('aria-hidden', 'true');
@@ -553,8 +591,8 @@ function walletScreen() {
       <section class="wallet-balance">
         <div class="wallet-balance-value">
           <p><span>Available Balance</span><b>NGN</b></p>
-          <strong>${hasMigrated ? '52.5000' : '0.0000'} Points</strong>
-          <small>≈ ${hasMigrated ? '37,800.00' : '0.00'} NGN</small>
+          <strong><span class="wallet-amount">${hasMigrated ? '52.5000' : '0.0000'}</span><span class="wallet-amount-hidden">***</span> Points</strong>
+          <small>≈ <span class="wallet-amount">${hasMigrated ? '37,800.00' : '0.00'}</span><span class="wallet-amount-hidden">***</span> NGN</small>
         </div>
         <div class="wallet-actions">
           <button type="button" data-demo-feature="Withdraw">Withdraw</button>
@@ -566,7 +604,7 @@ function walletScreen() {
         ${hasMigrated ? `<div class="wallet-movement">
           <span class="upgrade-note-icon">${icon('receive')}</span>
           <div>Balance transferred<small>From your previous Tbay account</small></div>
-          <strong>+ 52.5000 Points</strong>
+          <strong>+ <span class="wallet-amount">52.5000</span><span class="wallet-amount-hidden">***</span> Points</strong>
         </div>` : '<p class="account-empty">No transaction records yet.</p>'}
       </section>
     </div>${appTabs('member-wallet')}`;
@@ -592,43 +630,149 @@ function centerScreen() {
 }
 
 const sampleHistory = {
-  gift: [
-    ['Steam Gift Card · $50','TB-GC-20261125-089','Nov 25, 2026','In Trade'],
-    ['Amazon Gift Card · $25','TB-GC-20261120-134','Nov 20, 2026','Completed'],
-  ],
-  withdrawal: [
-    ['Bank transfer · ₦10,500.00','TB-WD-20261124-061','Nov 24, 2026','Processing'],
-    ['Bank transfer · ₦6,400.00','TB-WD-20261119-110','Nov 19, 2026','Completed'],
-  ],
+  gift: {
+    active: [
+      { id:'TB-GC-001', title:'Quick Sell Mode', item:'Razer gift card', art:'razer', value:'10 USD', total:'7.56559 Points', date:'Feb 25, 2026 · 5:39:03 PM', status:'In Trade', tone:'positive' },
+      { id:'TB-GC-002', title:'Quick Sell Mode', item:'Steam Gift Card', art:'steam', value:'10 USD', total:'15.28675 Points', date:'Nov 07, 2025 · 10:01:15 AM', status:'In Trade', tone:'positive' },
+      { id:'TB-GC-003', title:'Fast Transaction', item:'Steam Gift Card', art:'steam', value:'10 USD', total:'10.907 Points', date:'Aug 19, 2025 · 4:59:50 PM', status:'In Trade', tone:'warning' },
+      { id:'TB-GC-004', title:'Fast Transaction', item:'Steam Gift Card', art:'steam', value:'15 USD', total:'9.0885 Points', date:'Aug 19, 2025 · 4:59:06 PM', status:'In Trade', tone:'warning' },
+      { id:'TB-GC-005', title:'Fast Transaction', item:'Steam Gift Card', art:'steam', value:'2 USD', total:'2.1208 Points', date:'Jun 17, 2025 · 4:01:42 PM', status:'In Trade', tone:'warning' },
+    ],
+    completed: [
+      { id:'TB-GC-006', title:'Quick Sell Mode', item:'Razer gift card', art:'razer', value:'25 USD', total:'20.85 Points', date:'Nov 20, 2026 · 2:24:18 PM', status:'Completed', tone:'positive' },
+    ],
+  },
+  withdrawal: {
+    active: [
+      { id:'TB-WD-001', title:'Bank Transfer', item:'Points', art:'points', value:'In Points: 12', total:'10500 NGN', date:'Nov 24, 2026 · 10:58:23 AM', status:'Processing', tone:'warning' },
+    ],
+    completed: [
+      { id:'TB-WD-002', title:'my_jf2', item:'Points', art:'bank', value:'In Points: 10', total:'9298 NGN', date:'Jul 01, 2026 · 10:58:23 AM', status:'Order cancelled, time limit reached', tone:'warning' },
+      { id:'TB-WD-003', title:'my_jf2', item:'Points', art:'points', value:'In Points: 1', total:'710 NGN', date:'Jan 08, 2025 · 12:32:46 PM', status:'Order cancelled, time limit reached', tone:'warning' },
+      { id:'TB-WD-004', title:'my_jf2', item:'Points', art:'points', value:'In Points: 1.1', total:'781 NGN', date:'Jan 08, 2025 · 11:11:02 AM', status:'Dispute result: dispute won by the seller', tone:'warning' },
+    ],
+  },
 };
 
+const historyOrderArtwork = {
+  steam:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzAwNDQ2YyIvPjxjaXJjbGUgY3g9IjI1IiBjeT0iMTQiIHI9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9IjI1IiBjeT0iMTQiIHI9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Im02IDI1IDkgNCAxMC05TTQgMjRsOSAzIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjQiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjI5IiByPSI1IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=',
+  razer:'data:image/png;base64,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',
+};
+
+function historyOrderList(type) {
+  const filters = [['active','Active'], ['completed','Completed']];
+  const defaultStatus = type === 'withdrawal' ? 'completed' : 'active';
+  return `${filters.map(([status,label]) => `<input class="history-choice order-choice" type="radio" name="${type}-status" id="${type}-${status}" aria-label="${label}" aria-controls="${type}-${status}-list"${status === defaultStatus ? ' checked' : ''}>`).join('')}
+  <div class="order-switch" role="group" aria-label="Order status">${filters.map(([status,label]) => `<label for="${type}-${status}">${label}</label>`).join('')}</div>
+  ${filters.map(([status]) => `<div class="order-list ${status}" id="${type}-${status}-list">${sampleHistory[type][status].map(order => {
+    const {id,title,item,art,value,total,date,status:orderStatus,tone} = order;
+    const fast = title === 'Fast Transaction';
+    const thumbnail = historyOrderArtwork[art]
+      ? `<img src="${historyOrderArtwork[art]}" alt="">`
+      : `<span class="order-art ${art}">${icon('wallet')}</span>`;
+    return `<details class="order-card${fast ? ' fast' : ''}">
+      <summary>
+        <span class="order-card-heading"><span class="order-title"><span class="order-mark">${icon(fast ? 'receive' : 'order')}</span>${esc(title)}</span><span class="order-status ${tone}">${esc(orderStatus)}</span></span>
+        <span class="order-item">${thumbnail}<span>${esc(item)}</span><strong>${esc(value)}</strong></span>
+        <span class="order-card-footer"><time>${esc(date)}</time><span class="order-total">Total <strong>${esc(total)}</strong></span></span>
+      </summary>
+      <dl><dt>Order ID</dt><dd>${esc(id)}</dd><dt>Date</dt><dd>${esc(date)}</dd><dt>Status</dt><dd>${esc(orderStatus)}</dd></dl>
+    </details>`;
+  }).join('')}</div>`).join('')}`;
+}
+
+const sampleBillPayments = [
+  { service:'TV/Cable', ref:'TB-BP-20261110-001', date:'Nov 10, 2026 · 4:52 PM', status:'Success', points:'14.36988072', amount:'19,000' },
+  { service:'Electricity', ref:'TB-BP-20261110-002', date:'Nov 10, 2026 · 3:30 PM', status:'Failed', points:'0.07563095', amount:'100' },
+  { service:'Airtime', ref:'TB-BP-20261110-003', date:'Nov 10, 2026 · 12:42 PM', status:'Success', points:'0.07563095', amount:'100' },
+  { service:'Airtime', ref:'TB-BP-20250918-001', date:'Sep 18, 2025 · 9:27 PM', status:'Failed', points:'0.11446442', amount:'150' },
+  { service:'Data', ref:'TB-BP-20250918-002', date:'Sep 18, 2025 · 5:10 PM', status:'Success', points:'0.12100952', amount:'160' },
+  { service:'Airtime', ref:'TB-BP-20250916-001', date:'Sep 16, 2025 · 7:14 PM', status:'Failed', points:'0.12100952', amount:'160' },
+];
+
+function billPaymentsHistory() {
+  return `<div class="bill-filter">
+    <select aria-label="Filter bill payments by status">
+      <option value="all">All</option>
+      <option value="success">Success</option>
+      <option value="failed">Failed</option>
+    </select>
+  </div>
+  <ul class="bill-list">${sampleBillPayments.map(({service,ref,date,status,points,amount}) => `<li class="bill-row" data-status="${status.toLowerCase()}">
+    <div class="bill-info">
+      <strong>Bill Payment for ${esc(service)}</strong>
+      <small>Ref no. ${esc(ref)}</small>
+      <small>${esc(date)}</small>
+    </div>
+    <div class="bill-result">
+      <span class="bill-status">${esc(status)}</span>
+      <span class="bill-points">${esc(points)} points</span>
+      <span>≈ ₦${esc(amount)}</span>
+    </div>
+  </li>`).join('')}</ul>`;
+}
+
 function historyFrame() {
-  const tabs = [['gift','Gift Card Orders'], ['withdrawal','Withdrawal Orders']];
+  const tabs = [['gift','Gift Card'], ['withdrawal','Withdrawal'], ['bills','Bill Payments']];
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
     *{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#011314;font:14px Avenir,Helvetica,Arial,sans-serif}
-    .switch{display:grid;grid-template-columns:1fr 1fr;background:white;padding:0 14px}input{position:absolute;opacity:0}
-    label{padding:17px 4px;text-align:center;cursor:pointer;font-weight:700;border-bottom:3px solid transparent}
-    #gift:checked~.switch label[for=gift],#withdrawal:checked~.switch label[for=withdrawal]{color:#007b83;border-color:#00bfbf}
-    #gift:focus-visible~.switch label[for=gift],#withdrawal:focus-visible~.switch label[for=withdrawal]{outline:2px solid #007b83;outline-offset:-4px}
-    section{display:none;padding:13px 14px}#gift:checked~#gift-orders,#withdrawal:checked~#withdrawal-orders{display:block}
-    details{background:white;border:1px solid #e6ebee;border-radius:9px;margin:0 0 10px}
-    summary{cursor:pointer;padding:13px;line-height:1.6;list-style:none}
+    .switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:white;padding:0 10px}
+    .history-choice{position:absolute;opacity:0}
+    .switch label{display:grid;place-items:center;padding:15px 3px;text-align:center;cursor:pointer;font-size:clamp(11px,3.45vw,14px);font-weight:700;border-bottom:3px solid transparent}
+    #gift:checked~.switch label[for=gift],#withdrawal:checked~.switch label[for=withdrawal],#bills:checked~.switch label[for=bills]{color:#007b83;border-color:#00bfbf}
+    #gift:focus-visible~.switch label[for=gift],#withdrawal:focus-visible~.switch label[for=withdrawal],#bills:focus-visible~.switch label[for=bills]{outline:2px solid #007b83;outline-offset:-4px}
+    section{display:none;padding:13px 14px}
+    #gift:checked~#gift-orders,#withdrawal:checked~#withdrawal-orders,#bills:checked~#bills-orders{display:block}
+    #gift-orders,#withdrawal-orders{padding:8px 10px 14px;background:linear-gradient(white,#f8f9fa 160px)}
+    .order-switch{display:grid;grid-template-columns:1fr 1fr;margin:0 0 16px;border-radius:20px;background:#edf8f8}
+    .order-switch label{padding:8px 4px;border-radius:20px;text-align:center;cursor:pointer;font-size:13px}
+    .order-choice:nth-of-type(1):checked~.order-switch label:first-child,.order-choice:nth-of-type(2):checked~.order-switch label:last-child{background:#00a9ac;color:white}
+    .order-choice:nth-of-type(1):focus-visible~.order-switch label:first-child,.order-choice:nth-of-type(2):focus-visible~.order-switch label:last-child{outline:2px solid #007b83;outline-offset:2px}
+    .order-list{display:none}
+    .order-choice:nth-of-type(1):checked~.order-list.active,.order-choice:nth-of-type(2):checked~.order-list.completed{display:block}
+    .order-card{background:white;border:1px solid #edf0f2;border-radius:9px;margin:0 0 11px;box-shadow:0 6px 12px #1636380d}
+    .order-card.fast{border-color:#efaa54}
+    summary{cursor:pointer;padding:10px;list-style:none}
     summary::-webkit-details-marker{display:none}summary:focus-visible{outline:2px solid #007b83;outline-offset:-3px}
-    summary>span{display:flex;justify-content:space-between;gap:9px;align-items:baseline}
-    summary strong{font-size:14px}summary em{flex:none;font-size:11px;font-style:normal;color:#a45a11}summary em.done{color:#008751}
-    small{color:#4b5e7b;font-size:12px}summary b{font-size:16px;color:#007b83}details[open] summary b{transform:rotate(90deg)}
+    .order-card-heading,.order-card-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .order-title{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+    .order-mark{color:#7c899d;display:grid;place-items:center}
+    .order-mark svg{width:14px;height:14px}.fast .order-mark{color:#d44d6f}
+    .order-status{max-width:55%;text-align:right;font-size:11px;color:#955512}
+    .order-status.positive{color:#087d4c}
+    .order-item{display:grid;grid-template-columns:51px minmax(0,1fr) auto;align-items:center;gap:8px;margin:10px 0;padding-right:8px;border-radius:4px;background:#f2f4f8;font-size:12px;min-height:34px}
+    .order-item img,.order-art{width:51px;height:34px;object-fit:cover;border-radius:4px}
+    .order-item strong,.order-total strong{color:#011314}
+    .order-art{display:grid;place-items:center;background:#18bdb8;color:white}
+    .order-art.bank{background:#cad2de;color:#53657b}
+    .order-art svg{width:20px;height:20px}
+    .order-card-footer{align-items:baseline}
+    .order-card-footer time{font-size:10px;color:#667691}
+    .order-total{flex:none;font-size:11px;color:#667691}
+    .order-total strong{font-size:13px}
+    small{color:#4b5e7b;font-size:12px}
     dl{margin:0;padding:12px 13px 16px;border-top:1px solid #edf0f2;display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:12px}
     dt{color:#4b5e7b}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+    #bills:checked~#bills-orders{min-height:calc(100vh - 56px);background:white}
+    .bill-filter{display:flex;justify-content:flex-end;margin-bottom:6px}
+    .bill-filter select{min-width:104px;min-height:32px;padding:4px 8px;border:1px solid #cbd5df;border-radius:8px;background:white;color:#4b5e7b;font:inherit;font-size:12px}
+    .bill-list{list-style:none;margin:0;padding:0}
+    .bill-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px 0;border-bottom:1px solid #edf0f2}
+    .bill-row:last-child{border-bottom:0}
+    .bill-info,.bill-result{display:grid;align-content:start;gap:4px}
+    .bill-info strong{font-size:13px;font-weight:600}
+    .bill-info small{font-size:11px;overflow-wrap:anywhere}
+    .bill-result{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+    .bill-status{font-weight:600;color:#087d4c}
+    .bill-row[data-status=failed] .bill-status,.bill-points{color:#b4232c}
+    #bills-orders:has(option[value=success]:checked) .bill-row[data-status=failed],
+    #bills-orders:has(option[value=failed]:checked) .bill-row[data-status=success]{display:none}
   </style><body>
-  <input type="radio" name="history" id="gift" aria-label="Gift Card Orders" checked>
-  <input type="radio" name="history" id="withdrawal" aria-label="Withdrawal Orders">
+  ${tabs.map(([type,label]) => `<input class="history-choice" type="radio" name="history" id="${type}" aria-label="${label}" aria-controls="${type}-orders"${type === 'gift' ? ' checked' : ''}>`).join('')}
   <nav class="switch" aria-label="Order type">${tabs.map(([type,label]) => `<label for="${type}">${label}</label>`).join('')}</nav>
   ${tabs.map(([type,label]) => `<section id="${type}-orders" aria-label="${label}">
-    ${sampleHistory[type].map(([title,id,date,status]) => `<details>
-      <summary><span><strong>${title}</strong><em class="${status === 'Completed' ? 'done' : ''}">${status}</em></span><span><small>${date}</small><b aria-hidden="true">›</b></span></summary>
-      <dl><dt>Order ID</dt><dd>${id}</dd><dt>Date</dt><dd>${date}</dd><dt>Status</dt><dd>${status}</dd></dl>
-    </details>`).join('')}
+    ${type === 'bills' ? billPaymentsHistory() : historyOrderList(type)}
   </section>`).join('')}</body></html>`;
 }
 
@@ -663,11 +807,13 @@ function showDemoFeature(name) {
 
 function updateMigrationFlow(page) {
   const flow = {
-    upgrade: ['Upgrading Tbay', ['Verify sign-in', 'Match the legacy account', 'Show upgrade progress', 'Open the new Home screen'], 2],
+    upgrade: migrationFailed
+      ? ['Upgrade Failed', ['Verify sign-in', 'Match the legacy account', 'Show upgrade failure', 'Retry or contact support'], 2]
+      : ['Upgrading Tbay', ['Verify sign-in', 'Match the legacy account', 'Show upgrade progress', 'Open the new Home screen'], 2],
     'member-home': ['Home', ['Open signed-in Home', 'Show upgrade confirmation', 'Continue to the wallet'], modalType === 'upgrade-success' ? 1 : 0],
     'member-wallet': ['Wallet Balance', ['Open Wallet', 'Highlight Available Balance'], 1],
     'member-profile': ['Personal Center', ['Open Personal Center', 'Highlight Historical Orders'], 0],
-    history: ['Historical Orders', ['Open from Personal Center', 'Switch between gift card and withdrawal orders', 'Review past order details'], 1],
+    history: ['Historical Orders', ['Open from Personal Center', 'Switch between gift card, withdrawal, and bill payment history', 'Review past order details'], 1],
     'member-orders': ['Orders', ['Open Orders'], 0],
     'member-messages': ['Messages', ['Open Messages'], 0],
   }[page];
@@ -688,6 +834,7 @@ let resetReturnTimer=null,resetCompletionPending=false;
 function go(page, replace = false) {
   if (locked || (migrationTimer !== null && page !== 'upgrade')) return;
   if (memberPages.includes(page) && !signedInEmail) page = 'login';
+  if (memberPages.includes(page) && migrationFailed && accounts.get(signedInEmail)?.isLegacy) page = 'upgrade';
   if (page === 'history' && !migratedEmails.has(signedInEmail)) page = 'member-profile';
   if (page === 'upgrade' && (!accounts.get(signedInEmail)?.isLegacy || migratedEmails.has(signedInEmail))) page = 'login';
   clearTimeout(resetReturnTimer);
@@ -752,6 +899,7 @@ function openModal(type, html, sheet = false) {
   layer.className = 'modal-layer' + (sheet ? ' sheet-layer' : '') + (isUpgrade ? ' upgrade-guide-layer' : '') + (isSpotlight ? ' guide-layer' : '');
   $('#guide-spotlight').hidden = !isSpotlight;
   layer.hidden = false;
+  $('.device').classList.toggle('wallet-guide-active', type === 'upgrade-guide-wallet');
   $('.device').inert = true;
   $('.mobile-review').inert = true;
   $('.rail').inert = isUpgrade;
@@ -769,6 +917,7 @@ function closeModal() {
   if (modalType === 'human-check') loginChallenge = null;
   modalType = '';
   $('#modal-layer').hidden = true;
+  $('.device').classList.remove('wallet-guide-active');
   $('.device').inert = false;
   $('.mobile-review').inert = false;
   $('.rail').inert = false;
@@ -816,7 +965,9 @@ function success(kind,email){if(kind==='login'){const account=accounts.get(Strin
   go('member-home', true);
   return;
 }if(kind==='reset'){state.login.email=email;closeModal();resetCompletionPending=true;render();$$('#reset-password-form input,#reset-password-form button').forEach(el=>el.disabled=true);toast('Password reset successful');resetReturnTimer=setTimeout(()=>{if(resetCompletionPending&&state.page==='reset-password')go('login',true)},3200);return}go('success')}
-function supportModal(){openModal('support',`${closeButton()}<h2 id="modal-title">Need help?</h2><div class="help-copy"><p>Forgot your password? Verify your email to set a new one.</p><p>This is a local prototype. Live customer support is not connected.</p></div><button class="primary" data-go="reset-email">Reset password</button>`)}
+function supportModal() {
+  openModal('support',`${closeButton()}<h2 id="modal-title">Need help?</h2><div class="help-copy"><p>Forgot your password? Verify your email to set a new one.</p><p>This is a local prototype. Live customer support is not connected.</p></div><button class="primary" data-go="reset-email">Reset password</button>`);
+}
 function legalModal(){openModal('legal',`${closeButton()}<h2 id="modal-title">Privacy and Terms</h2><div class="help-copy"><p>This prototype demonstrates the Privacy and Terms entry point. Official policy content has not been supplied.</p><p>No email is sent and no real account is created. Demo account data stays in this page’s memory and is cleared when you reload.</p></div><button class="primary" data-action="close-modal">Got it</button>`)}
 function loginFieldsValid(){state.login.email=$('#login-email').value.trim();state.login.password=$('#login-password').value;const emailOK=emailValid('login-email'),password=state.login.password;const error=!password?'Required':'';setError('login-password',error);if(!emailOK||error){focusInvalid();return false}return true}
 function startLoginVerification(){loginChallenge={email:state.login.email.toLowerCase(),password:state.login.password,expiresAt:Date.now()+120000,status:'pending'};showLoginVerification()}
@@ -831,6 +982,7 @@ function reviewModal() {
     <div class="help-copy" lang="en"><p>Legacy email <code>legacy@tbay.test</code><br>Password <code>Tbay1234</code></p>
     <p>For Google or Apple, select Continue as Tbay Demo.</p></div>
     <button class="primary" data-action="demo-fill-legacy">Fill in legacy account credentials</button>
+    <button class="secondary branch-option" data-action="demo-upgrade-failure">Try upgrade failure</button>
     <button class="secondary branch-option" data-action="restart-migration-demo">Reset demo</button>`);
 }
 function fillDemo(deleted=false){const email=deleted?'deleted@tbay.test':'demo@tbay.test';state.login={email,password:accounts.get(email).password};go('login');toast(deleted?'Deleted demo account filled in.':'Demo account filled in.')}
@@ -860,6 +1012,12 @@ case 'upgrade-guide-orders':
 case 'upgrade-guide-done':
   go('member-home', true);
   break;
+case 'retry-migration':
+  if (state.page === 'upgrade' && migrationFailed) startMigration(signedInEmail);
+  break;
+case 'upgrade-support':
+  if (state.page === 'upgrade' && migrationFailed) toast('Customer support chat would open here.');
+  break;
 case 'human-pass':completeLoginVerification(b);break;case 'human-fail':if(loginChallenge){loginChallenge.status='failed';showLoginVerification(true)}break;case 'human-retry':if(loginChallenge){loginChallenge.status='pending';loginChallenge.expiresAt=Date.now()+120000;showLoginVerification()}break;case 'back':if(modalType){closeModal();break}if(state.page==='login'){state.login.password='';go('home')}else if(state.page==='reset-password'){go('reset-email')}else if(state.page==='email-register'||state.page==='profile'||state.page==='profile-bind'){go('register')}else{go('login')}break;case 'country':countryModal();break;case 'referral':referralModal();break;case 'close-modal':closeModal();break;case 'skip-referral':state.referral='';closeModal();render();break;case 'resend':state.otp.resendAt=Date.now()+60000;state.otp.expiresAt=Date.now()+300000;state.otp.attempts=0;otpModal();toast('A new demo code is ready.');break;
 case 'provider-authorize':
   busy(b, 'Connecting…', () => {
@@ -875,9 +1033,17 @@ case 'provider-authorize':
   break;
 case 'demo-bind':startBindScenario();break;case 'provider-authorize-private':busy(b,'Connecting…',()=>{const subject=state.provider+':private-demo',email=providerBindings.get(subject);state.providerSubject=subject;if(deletedDemoAccounts().some(x=>x.subject===subject)){success('login',state.provider==='Apple'?'demo@privaterelay.appleid.com':'Connected with '+state.provider)}else if(email&&accounts.has(email)){success('login',email)}else if(providerGuests.has(subject)){success('login',state.provider==='Apple'?'demo@privaterelay.appleid.com':'Connected with '+state.provider)}else startBindScenario(state.provider)});break;case 'bind-get-code':getBindingCode(b);break;case 'complete-bind-profile':completeBindingProfile(b);break;case 'skip-bind-profile':busy(b,'Continuing…',()=>{const email=providerBindings.get(state.providerSubject);if(email&&accounts.has(email)){success('login',email);return}if(providerGuests.has(state.providerSubject)){success('login',state.providerEmail||('Connected with '+state.provider));return}providerGuests.set(state.providerSubject,{provider:state.provider,country:state.country,referral:state.referral});success('register',state.providerEmail||('Connected with '+state.provider))});break;case 'provider-deleted':busy(b,'Connecting…',()=>{state.providerSubject=state.provider+':deleted-demo';state.providerEmail=state.provider.toLowerCase()+'.deleted@example.com';success('login',state.providerEmail)});break;case 'provider-failure':closeModal();toast('Authorization failed. Please try again or use email.');break;case 'complete-profile':busy(b,'Creating account…',()=>{accounts.set(state.providerEmail,{provider:state.provider,country:state.country,referral:state.referral});success('register',state.providerEmail)});break;case 'success-next':if(state.successKind==='reset'){state.login.email=state.successEmail;go('login')}else{go('member-home')}break;case 'signout':signedInEmail='';go('login',true);break;case 'support':supportModal();break;case 'legal':legalModal();break;case 'review':reviewModal();break;case 'demo-fill-deleted':fillDemo(true);break;case 'demo-fill':signedInEmail='';fillDemo();break;
 case 'demo-fill-legacy':signedInEmail='';fillLegacy();break;
+case 'demo-upgrade-failure':
+  signedInEmail = '';
+  failNextMigration = true;
+  fillLegacy();
+  toast('The next account upgrade will fail in this demo.');
+  break;
 case 'restart-migration-demo':
   migratedEmails.clear();
   signedInEmail = '';
+  migrationFailed = false;
+  failNextMigration = false;
   state.login = {email:'',password:''};
   marketMode = 'standard';
   go('login',true);
